@@ -11,3 +11,4 @@ services:
     envVars:
       - { key: REWINDROOM_DATABASE_URL, sync: false } # sync: false means Render asks for the value
       - { key: REWINDROOM_ALLOWED_ORIGINS, sync: false }
+      - { key: REWINDROOM_TOKEN_SECRET, generateValue: true }

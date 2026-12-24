@@ -24,10 +24,181 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign In */
+        post: operations["signIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Run */
+        post: operations["startRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["getRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Events */
+        get: operations["getEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct */
+        post: operations["correctLoan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/rewinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rewind */
+        post: operations["rewindRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Actor */
+        Actor: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** Corrected */
+        Corrected: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** @description Null means the agent. */
+            actor: components["schemas"]["Actor"] | null;
+            /**
+             * Agent Step Id
+             * @description The agent step whose memory belongs to this moment.
+             */
+            agent_step_id: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "corrected";
+            /** Changes */
+            changes: components["schemas"]["RowChange"][];
+        };
+        /** CorrectionRequest */
+        CorrectionRequest: {
+            /** Loan Id */
+            loan_id: string;
+            /**
+             * Expected Version
+             * @description The version on the person's screen.
+             */
+            expected_version: number;
+            patch: components["schemas"]["LoanPatch"];
+        };
+        /** FieldProblem */
+        FieldProblem: {
+            /** Path */
+            path: string;
+            /** Message */
+            message: string;
+        };
         /** Health */
         Health: {
             /**
@@ -35,6 +206,418 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** InvalidInput */
+        InvalidInput: {
+            /**
+             * Code
+             * @default INVALID_INPUT
+             * @constant
+             */
+            code: "INVALID_INPUT";
+            /** Message */
+            message: string;
+            /**
+             * Fields
+             * @default []
+             */
+            fields: components["schemas"]["FieldProblem"][];
+        };
+        /** LedgerRow */
+        LedgerRow: {
+            loan: components["schemas"]["Loan"];
+            /** Version */
+            version: number;
+            /**
+             * Person Seq
+             * @description The newest person's edit that this row still contains.
+             */
+            person_seq: number | null;
+        };
+        /**
+         * Loan
+         * @description One line of the ledger. Amounts are whole paise or cents.
+         */
+        Loan: {
+            /** Loan Id */
+            loan_id: string;
+            /** Borrower */
+            borrower: string;
+            /** Branch */
+            branch: string;
+            /**
+             * Currency
+             * @enum {string}
+             */
+            currency: "INR" | "USD" | "SGD" | "EUR";
+            /** Principal Minor */
+            principal_minor: number;
+            /** Charges Minor */
+            charges_minor: number;
+            /** Repaid Minor */
+            repaid_minor: number;
+            /** Outstanding Minor */
+            outstanding_minor: number;
+            /**
+             * Disbursed On
+             * Format: date
+             */
+            disbursed_on: string;
+            /**
+             * Matures On
+             * Format: date
+             */
+            matures_on: string;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status: "active" | "merged";
+            /** Merged Into */
+            merged_into?: string | null;
+            /** Note */
+            note: string;
+        };
+        /**
+         * LoanPatch
+         * @description The fields that may change. A field that is left out, or null, stays as it is.
+         */
+        LoanPatch: {
+            /** Currency */
+            currency?: ("INR" | "USD" | "SGD" | "EUR") | null;
+            /** Outstanding Minor */
+            outstanding_minor?: number | null;
+            /** Disbursed On */
+            disbursed_on?: string | null;
+            /** Matures On */
+            matures_on?: string | null;
+            /**
+             * Status
+             * @description Reopens a loan that was merged.
+             */
+            status?: "active" | null;
+        };
+        /** NotAllowed */
+        NotAllowed: {
+            /**
+             * Code
+             * @default NOT_ALLOWED
+             * @constant
+             */
+            code: "NOT_ALLOWED";
+            /**
+             * Message
+             * @default Only an Operator can do this.
+             */
+            message: string;
+        };
+        /** NotFound */
+        NotFound: {
+            /**
+             * Code
+             * @default NOT_FOUND
+             * @constant
+             */
+            code: "NOT_FOUND";
+            /** Message */
+            message: string;
+        };
+        /** NotSignedIn */
+        NotSignedIn: {
+            /**
+             * Code
+             * @default NOT_SIGNED_IN
+             * @constant
+             */
+            code: "NOT_SIGNED_IN";
+            /**
+             * Message
+             * @default Sign in first.
+             */
+            message: string;
+        };
+        /** QuotaExhausted */
+        QuotaExhausted: {
+            /**
+             * Code
+             * @default QUOTA_EXHAUSTED
+             * @constant
+             */
+            code: "QUOTA_EXHAUSTED";
+            /** Message */
+            message: string;
+        };
+        /** Resolution */
+        Resolution: {
+            /** Loan Id */
+            loan_id: string;
+            /**
+             * Action
+             * @description Keep the person's edit, or restore the older row.
+             * @enum {string}
+             */
+            action: "keep" | "restore";
+        };
+        /** RewindConflict */
+        RewindConflict: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            code: "REWIND_CONFLICT";
+            /**
+             * Message
+             * @default People edited these loans after that step. Choose what to keep.
+             */
+            message: string;
+            /** Conflicts */
+            conflicts: components["schemas"]["RowConflict"][];
+        };
+        /** RewindRequest */
+        RewindRequest: {
+            /**
+             * To Seq
+             * @description The ledger returns to the moment right after this event.
+             */
+            to_seq: number;
+            /**
+             * Head Seq
+             * @description The newest event on the Operator's screen.
+             */
+            head_seq: number;
+            /**
+             * Resolutions
+             * @default []
+             */
+            resolutions: components["schemas"]["Resolution"][];
+        };
+        /** Rewound */
+        Rewound: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** @description Null means the agent. */
+            actor: components["schemas"]["Actor"] | null;
+            /**
+             * Agent Step Id
+             * @description The agent step whose memory belongs to this moment.
+             */
+            agent_step_id: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "rewound";
+            /** To Seq */
+            to_seq: number;
+            /** Changes */
+            changes: components["schemas"]["RowChange"][];
+            /**
+             * Kept
+             * @description Loans that a person had edited and the Operator chose to keep.
+             */
+            kept: string[];
+        };
+        /**
+         * RowChange
+         * @description Full rows, so undoing any change is putting `before` back.
+         */
+        RowChange: {
+            before: components["schemas"]["LedgerRow"];
+            after: components["schemas"]["LedgerRow"];
+        };
+        /** RowConflict */
+        RowConflict: {
+            /** Loan Id */
+            loan_id: string;
+            /** Edited By */
+            edited_by: string;
+            /**
+             * Edited At
+             * Format: date-time
+             */
+            edited_at: string;
+            current: components["schemas"]["LedgerRow"];
+            target: components["schemas"]["LedgerRow"];
+        };
+        /** RunCreated */
+        RunCreated: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** RunNotPaused */
+        RunNotPaused: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            code: "RUN_NOT_PAUSED";
+            /**
+             * Message
+             * @default Pause the run first.
+             */
+            message: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "paused" | "finished";
+        };
+        /** RunStarted */
+        RunStarted: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** @description Null means the agent. */
+            actor: components["schemas"]["Actor"] | null;
+            /**
+             * Agent Step Id
+             * @description The agent step whose memory belongs to this moment.
+             */
+            agent_step_id: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "run_started";
+            /** Loans */
+            loans: number;
+        };
+        /**
+         * RunView
+         * @description Everything a screen needs to start. Later events are applied on top of `head_seq`.
+         */
+        RunView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "paused" | "finished";
+            /** Head Seq */
+            head_seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Rows */
+            rows: components["schemas"]["LedgerRow"][];
+        };
+        /** Session */
+        Session: {
+            /** Token */
+            token: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            user: components["schemas"]["User"];
+        };
+        /** SignIn */
+        SignIn: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** StaleView */
+        StaleView: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            code: "STALE_VIEW";
+            /**
+             * Message
+             * @default Something happened since your screen was updated. Look again before you rewind.
+             */
+            message: string;
+            /** Head Seq */
+            head_seq: number;
+        };
+        /** StepFinished */
+        StepFinished: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** @description Null means the agent. */
+            actor: components["schemas"]["Actor"] | null;
+            /**
+             * Agent Step Id
+             * @description The agent step whose memory belongs to this moment.
+             */
+            agent_step_id: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "step_finished";
+            /**
+             * Step Id
+             * Format: uuid
+             */
+            step_id: string;
+            /** Tool */
+            tool: string;
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+            /** Result */
+            result: string;
+            /** Changes */
+            changes: components["schemas"]["RowChange"][];
+        };
+        /** User */
+        User: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "operator" | "viewer";
+        };
+        /** VersionConflict */
+        VersionConflict: {
+            /**
+             * Code
+             * @default VERSION_CONFLICT
+             * @constant
+             */
+            code: "VERSION_CONFLICT";
+            /** Message */
+            message: string;
+            /** Changed By */
+            changed_by: string;
+            current: components["schemas"]["LedgerRow"];
         };
     };
     responses: never;
@@ -61,6 +644,366 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    signIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidInput"];
+                };
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+        };
+    };
+    startRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunCreated"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotAllowed"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotaExhausted"];
+                };
+            };
+        };
+    };
+    getRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFound"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidInput"];
+                };
+            };
+        };
+    };
+    getEvents: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": (components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"])[];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFound"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidInput"];
+                };
+            };
+        };
+    };
+    correctLoan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotAllowed"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFound"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionConflict"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidInput"];
+                };
+            };
+        };
+    };
+    rewindRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RewindRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotAllowed"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFound"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaleView"] | components["schemas"]["RunNotPaused"] | components["schemas"]["RewindConflict"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidInput"];
                 };
             };
         };

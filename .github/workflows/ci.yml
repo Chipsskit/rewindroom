@@ -14,6 +14,12 @@ jobs:
   api:
     name: API - lint, types, tests
     runs-on: ubuntu-latest
+    services:
+      db: &db
+        image: postgres:17
+        env: { POSTGRES_USER: rewindroom, POSTGRES_PASSWORD: rewindroom, POSTGRES_DB: rewindroom }
+        ports: ['5433:5432']
+        options: --health-cmd "pg_isready -U rewindroom" --health-interval 3s --health-retries 20
     defaults: { run: { working-directory: api } }
     steps:
       - uses: actions/checkout@v7
@@ -51,6 +57,7 @@ jobs:
     name: Playwright - Chromium and Firefox
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services: { db: *db }
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7

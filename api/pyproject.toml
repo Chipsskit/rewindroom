@@ -7,6 +7,8 @@ dependencies = [
   "fastapi==0.168.4", # still 0.x, so a new version is a decision (docs/decisions.md, D24)
   "uvicorn>=0.58",
   "websockets>=17",
+  "argon2-cffi>=25.1",
+  "pyjwt>=2.15",
   "pydantic>=2.14",
   "pydantic-settings>=2.16",
   "psycopg[binary,pool]>=3.3",
@@ -28,6 +30,7 @@ packages = ["src/rewindroom"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q"
 
 [tool.ruff]
@@ -36,7 +39,11 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC", "S", "PT", "C4", "RET"]
-ignore = ["S101"]
+ignore = ["S101", "ASYNC240"] # ASYNC240: small local files at start-up
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S106", "S311", "S608"]
+"scripts/*" = ["S311", "S608"]
 
 [tool.mypy]
 strict = true

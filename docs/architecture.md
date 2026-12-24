@@ -2,7 +2,7 @@
 
 An AI agent repairs a messy, synthetic loan ledger while signed-in people watch. An Operator can pause it, correct it, or rewind the ledger to any earlier step.
 
-**Status:** design. No feature code exists yet. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D26).
+**Status:** milestone 1 is built: ledger, event log, corrections, rewind, sign-in and roles. The agent, live rooms and the screen are still design. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D33).
 
 ## The one idea to remember
 
@@ -61,7 +61,7 @@ erDiagram
   runs ||--o{ ledger_rows : "has its own copy of"
 
   users { text role "operator or viewer" text password_hash }
-  runs { uuid id "also room id and LangGraph thread_id" text status int head_seq bool pause_requested uuid agent_step_id }
+  runs { uuid id "also room id and LangGraph thread_id" text status int head_seq uuid agent_step_id }
   events { int seq "1, 2, 3 in each run, no gaps" text type uuid actor_id "null means the agent" uuid step_id uuid agent_step_id jsonb payload }
   ledger_rows { text loan_id jsonb data int version int person_seq }
 ```
@@ -71,7 +71,7 @@ erDiagram
 - **`version`** goes up on every change and never comes back down, even on a rewind.
 - **`person_seq`** is the sequence number of the newest person's edit that the row still contains, or null. It is part of the saved row state, so a rewind restores it too.
 - **`agent_step_id`** on an event names the agent step whose memory belongs to that moment.
-- LangGraph's own tables hold the checkpoints.
+- LangGraph's own tables will hold the checkpoints, and `runs` gets a `pause_requested` column (milestone 2).
 
 Amounts are whole minor units (paise, cents), never decimals.
 
@@ -143,7 +143,7 @@ The run must be paused or finished. The request carries the target step and the 
 
 **The ledger.** For every row changed after the target, take its state from before the first of those changes. Write those states back as **one new `rewound` event**. Nothing is deleted from the log, so a rewind can itself be rewound, and the record shows who did it.
 
-**Conflicts.** A row conflicts when its `person_seq` is later than the target: rewinding would erase someone's work.
+**Conflicts.** A row conflicts when its `person_seq` is later than the target and its values differ from the target's: rewinding would erase someone's work.
 
 ```mermaid
 sequenceDiagram
@@ -264,12 +264,13 @@ The API also has its own daily limit on runs, and at most 3 run at the same time
 
 ## Numbers to publish
 
-None yet. Each will come from a script in this repo, with its date and machine.
+Each comes from a script in this repo, with its date and machine.
 
-| Number | How |
+**Measured:** 100 of 100 random histories on 2,000 loans gave back the exact ledger after every rewind (25 December 2026, `make measure-rewind`, [result](measurements/rewind.json)).
+
+| Still to measure | How |
 | --- | --- |
 | Errors fixed and wrong edits, over 20 runs | `evals`, with model name and date |
-| Ledger hash after rewind equals the target's hash | 100 random runs with random targets |
 | Tool call to screen, p50 and p95 | Server and browser on one machine, so both share a clock |
 | First screen with the API unreachable | Playwright against the deployed site, API blocked |
 
@@ -298,7 +299,7 @@ None yet. Each will come from a script in this repo, with its date and machine.
 
 Each ends with green CI and its docs: study guide, interview prep, decisions.
 
-1. **Ledger.** Schema, seed, event log, corrections, rewind with conflicts, sign-in, roles, API tests. No agent, no screen. The hardest part comes first, where it is cheapest to test.
+1. **Ledger (built).** Schema, seed, event log, corrections, rewind with conflicts, sign-in, roles, API tests. No agent, no screen. The hardest part comes first, where it is cheapest to test.
 2. **Agent.** Graph, four tools, pause, resume, recovery, eval and gate.
 3. **Room.** WebSocket, grid, timeline, presence, controls, two-browser test.
 4. **First screen and launch.** Recorded run, wake-up, quota fallback, measurements, README, deploy (only on your yes).

@@ -1,0 +1,74 @@
+# Study guide
+
+What each idea is, where it is in this code, and how to check that you understood it. It grows with each milestone. LangGraph and evals come with milestone 2, WebSockets with 3, MCP with version 2.
+
+## 1. Event sourcing
+
+**The idea.** Store what happened, not only how things are now. A bank statement is the everyday example: the balance is the sum of its lines, and a mistake is fixed with a new line, never by erasing an old one.
+
+**Here.** `events` is the statement and `ledger_rows` is the balance. Both change in one transaction, in `_write` and `_append` in [ledger.py](../api/src/rewindroom/ledger.py).
+
+- Reading the log for every page view would be slow, so the current rows are stored too. This stored result is called a **projection**.
+- A projection can be wrong without anybody noticing. So `test_the_ledger_can_be_rebuilt_from_the_seed_and_the_events` replays the log and compares.
+
+**Two ways to undo.** Write an opposite for every action ("add 5" becomes "subtract 5"), or save the state before each change and put it back. We save the full row before and after. It takes more space, and one piece of code undoes every tool.
+
+**Check yourself.** The agent changes loan A at event 2 and again at event 4. You rewind to event 1. Which saved row is put back? *The "before" of event 2, the first change after the target. Using event 4's would restore a value the agent wrote.*
+
+## 2. A rewind is a new event
+
+Rewinding to event 3 adds event 6, "rewound to 3". Events 4 and 5 stay.
+
+- The record still shows what the agent did and who undid it.
+- A rewind can be undone like anything else, with no extra code.
+- Clients that already have events 4 and 5 need no special case. They apply event 6.
+
+## 3. Locks and sequence numbers
+
+**The problem.** Two writers read "the newest event is 7". Both write 8.
+
+**The fix.** `SELECT ... FOR UPDATE` on the run's row. The second writer waits until the first has committed, then reads 8 and writes 9. This is **pessimistic locking**: wait first, then work.
+
+**Why not a Postgres sequence?** Sequences hand out numbers before the commit. A rolled-back transaction leaves a gap. Number 9 can also become visible before number 8. A client that has seen 9 and asks for "everything after 9" would never get 8.
+
+**Check yourself.** Do two different rooms wait for each other? *No. Each locks its own row.*
+
+## 4. Optimistic concurrency, and the 409
+
+A person looks at a loan for a minute before saving. Holding a lock that long would block everybody. So nobody locks: the request says which version the person saw, and the server refuses if it is no longer the newest. This is **optimistic**: work first, check at the end.
+
+The code uses both kinds. The lock lasts milliseconds, inside one transaction. The version check covers the minutes in which a person thinks.
+
+| Refusal | What was out of date |
+| --- | --- |
+| `VERSION_CONFLICT` | One loan |
+| `STALE_VIEW` | The whole room, before a rewind |
+| `REWIND_CONFLICT` | Nothing. The rewind would erase a person's work, so a person must choose |
+
+**Why versions never go back.** Suppose version 3 is rewound and becomes version 2 again. Somebody whose screen still shows the *old* version 2 could now save over it. The value looks familiar but has changed twice. This is called the **ABA problem**. Counting only upwards prevents it.
+
+## 5. `person_seq`, the smallest clever part
+
+Each row remembers the number of the newest person's edit that is still in it. One comparison then answers two questions:
+
+- May the agent change this row? Only if `person_seq` is empty.
+- Does a rewind to event N erase a person's work? Only if `person_seq` is greater than N.
+
+It is saved with the row in every event, so a rewind restores it too. Planting a bug here showed a gap in the tests: when a rewind cleared the mark instead of restoring it, everything still passed. The test for it was added after that.
+
+## 6. Doing something exactly once
+
+A server can die after writing to the database and before noting "done". On restart it does the work again. No code can prevent the second attempt, but it can make it harmless. That is **idempotency**. Each agent step has an id that exists before the work starts. If the log already has that id, the first result is returned.
+
+## 7. Passwords, tokens and roles
+
+- **Argon2** is slow and needs memory on purpose, so guessing billions of passwords is expensive. An unknown email is checked against a dummy hash, so the response time does not reveal which addresses exist.
+- **The token (JWT)** is signed, not encrypted. Anybody can read it. Nobody can change it without the secret.
+- **401** means "I don't know who you are". **403** means "I know, and you may not".
+- The token holds only the user id. The role is read from the database for each request, so taking a role away works at once. The price is one small query.
+- `test_a_viewer_cannot_use_any_command` reads the list of commands from the app itself. A new command without a role check fails the build.
+
+## 8. Testing the tests
+
+- **Random histories.** [measure_rewind.py](../api/scripts/measure_rewind.py) makes up sequences of actions nobody would write by hand and checks one rule: after a rewind, the ledger's hash equals the hash from that moment. This is **property-based testing**.
+- **Planted bugs.** Break the code on purpose and see whether a test fails. This is **mutation testing**. Coverage tells you a line ran. This tells you somebody would notice if it were wrong.

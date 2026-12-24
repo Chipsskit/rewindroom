@@ -23,10 +23,685 @@
           }
         }
       }
+    },
+    "/v1/sessions": {
+      "post": {
+        "summary": "Sign In",
+        "operationId": "signIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidInput"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/runs": {
+      "post": {
+        "summary": "Start Run",
+        "operationId": "startRun",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunCreated"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAllowed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaExhausted"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/runs/{run_id}": {
+      "get": {
+        "summary": "Get Run",
+        "operationId": "getRun",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidInput"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/v1/runs/{run_id}/events": {
+      "get": {
+        "summary": "Get Events",
+        "operationId": "getEvents",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/RunStarted"
+                      },
+                      {
+                        "$ref": "#/components/schemas/StepFinished"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Corrected"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Rewound"
+                      }
+                    ],
+                    "discriminator": {
+                      "propertyName": "type",
+                      "mapping": {
+                        "run_started": "#/components/schemas/RunStarted",
+                        "step_finished": "#/components/schemas/StepFinished",
+                        "corrected": "#/components/schemas/Corrected",
+                        "rewound": "#/components/schemas/Rewound"
+                      }
+                    }
+                  },
+                  "title": "Response Getevents"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidInput"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        }
+      }
+    },
+    "/v1/runs/{run_id}/corrections": {
+      "post": {
+        "summary": "Correct",
+        "operationId": "correctLoan",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RunStarted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StepFinished"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Corrected"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Rewound"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "run_started": "#/components/schemas/RunStarted",
+                      "step_finished": "#/components/schemas/StepFinished",
+                      "corrected": "#/components/schemas/Corrected",
+                      "rewound": "#/components/schemas/Rewound"
+                    }
+                  },
+                  "title": "Response Correctloan"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidInput"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAllowed"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionConflict"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/v1/runs/{run_id}/rewinds": {
+      "post": {
+        "summary": "Rewind",
+        "operationId": "rewindRun",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RewindRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/RunStarted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StepFinished"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Corrected"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Rewound"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "run_started": "#/components/schemas/RunStarted",
+                      "step_finished": "#/components/schemas/StepFinished",
+                      "corrected": "#/components/schemas/Corrected",
+                      "rewound": "#/components/schemas/Rewound"
+                    }
+                  },
+                  "title": "Response Rewindrun"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidInput"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAllowed"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StaleView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunNotPaused"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RewindConflict"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "STALE_VIEW": "#/components/schemas/StaleView",
+                      "RUN_NOT_PAUSED": "#/components/schemas/RunNotPaused",
+                      "REWIND_CONFLICT": "#/components/schemas/RewindConflict"
+                    }
+                  },
+                  "title": "Response 409 Rewindrun"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Actor": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Actor"
+      },
+      "Corrected": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Actor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means the agent."
+          },
+          "agent_step_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Step Id",
+            "description": "The agent step whose memory belongs to this moment."
+          },
+          "type": {
+            "type": "string",
+            "const": "corrected",
+            "title": "Type"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/RowChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "actor",
+          "agent_step_id",
+          "type",
+          "changes"
+        ],
+        "title": "Corrected"
+      },
+      "CorrectionRequest": {
+        "properties": {
+          "loan_id": {
+            "type": "string",
+            "title": "Loan Id"
+          },
+          "expected_version": {
+            "type": "integer",
+            "title": "Expected Version",
+            "description": "The version on the person's screen."
+          },
+          "patch": {
+            "$ref": "#/components/schemas/LoanPatch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loan_id",
+          "expected_version",
+          "patch"
+        ],
+        "title": "CorrectionRequest"
+      },
+      "FieldProblem": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "message"
+        ],
+        "title": "FieldProblem"
+      },
       "Health": {
         "properties": {
           "status": {
@@ -40,6 +715,856 @@
           "status"
         ],
         "title": "Health"
+      },
+      "InvalidInput": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "INVALID_INPUT",
+            "title": "Code",
+            "default": "INVALID_INPUT"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldProblem"
+            },
+            "type": "array",
+            "title": "Fields",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "InvalidInput"
+      },
+      "LedgerRow": {
+        "properties": {
+          "loan": {
+            "$ref": "#/components/schemas/Loan"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "person_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Person Seq",
+            "description": "The newest person's edit that this row still contains."
+          }
+        },
+        "type": "object",
+        "required": [
+          "loan",
+          "version",
+          "person_seq"
+        ],
+        "title": "LedgerRow"
+      },
+      "Loan": {
+        "properties": {
+          "loan_id": {
+            "type": "string",
+            "title": "Loan Id"
+          },
+          "borrower": {
+            "type": "string",
+            "title": "Borrower"
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR",
+              "USD",
+              "SGD",
+              "EUR"
+            ],
+            "title": "Currency"
+          },
+          "principal_minor": {
+            "type": "integer",
+            "title": "Principal Minor"
+          },
+          "charges_minor": {
+            "type": "integer",
+            "title": "Charges Minor"
+          },
+          "repaid_minor": {
+            "type": "integer",
+            "title": "Repaid Minor"
+          },
+          "outstanding_minor": {
+            "type": "integer",
+            "title": "Outstanding Minor"
+          },
+          "disbursed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Disbursed On"
+          },
+          "matures_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Matures On"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "merged"
+            ],
+            "title": "Status",
+            "default": "active"
+          },
+          "merged_into": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Merged Into"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loan_id",
+          "borrower",
+          "branch",
+          "currency",
+          "principal_minor",
+          "charges_minor",
+          "repaid_minor",
+          "outstanding_minor",
+          "disbursed_on",
+          "matures_on",
+          "note"
+        ],
+        "title": "Loan",
+        "description": "One line of the ledger. Amounts are whole paise or cents."
+      },
+      "LoanPatch": {
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "INR",
+                  "USD",
+                  "SGD",
+                  "EUR"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "outstanding_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000000000.0,
+                "minimum": -1000000000000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outstanding Minor"
+          },
+          "disbursed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disbursed On"
+          },
+          "matures_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matures On"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "active"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status",
+            "description": "Reopens a loan that was merged."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "LoanPatch",
+        "description": "The fields that may change. A field that is left out, or null, stays as it is."
+      },
+      "NotAllowed": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "NOT_ALLOWED",
+            "title": "Code",
+            "default": "NOT_ALLOWED"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Only an Operator can do this."
+          }
+        },
+        "type": "object",
+        "title": "NotAllowed"
+      },
+      "NotFound": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "NOT_FOUND",
+            "title": "Code",
+            "default": "NOT_FOUND"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "NotFound"
+      },
+      "NotSignedIn": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "NOT_SIGNED_IN",
+            "title": "Code",
+            "default": "NOT_SIGNED_IN"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Sign in first."
+          }
+        },
+        "type": "object",
+        "title": "NotSignedIn"
+      },
+      "QuotaExhausted": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "QUOTA_EXHAUSTED",
+            "title": "Code",
+            "default": "QUOTA_EXHAUSTED"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "QuotaExhausted"
+      },
+      "Resolution": {
+        "properties": {
+          "loan_id": {
+            "type": "string",
+            "title": "Loan Id"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "keep",
+              "restore"
+            ],
+            "title": "Action",
+            "description": "Keep the person's edit, or restore the older row."
+          }
+        },
+        "type": "object",
+        "required": [
+          "loan_id",
+          "action"
+        ],
+        "title": "Resolution"
+      },
+      "RewindConflict": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "REWIND_CONFLICT",
+            "title": "Code",
+            "default": "REWIND_CONFLICT"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "People edited these loans after that step. Choose what to keep."
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/RowConflict"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "conflicts"
+        ],
+        "title": "RewindConflict"
+      },
+      "RewindRequest": {
+        "properties": {
+          "to_seq": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "To Seq",
+            "description": "The ledger returns to the moment right after this event."
+          },
+          "head_seq": {
+            "type": "integer",
+            "title": "Head Seq",
+            "description": "The newest event on the Operator's screen."
+          },
+          "resolutions": {
+            "items": {
+              "$ref": "#/components/schemas/Resolution"
+            },
+            "type": "array",
+            "title": "Resolutions",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_seq",
+          "head_seq"
+        ],
+        "title": "RewindRequest"
+      },
+      "Rewound": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Actor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means the agent."
+          },
+          "agent_step_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Step Id",
+            "description": "The agent step whose memory belongs to this moment."
+          },
+          "type": {
+            "type": "string",
+            "const": "rewound",
+            "title": "Type"
+          },
+          "to_seq": {
+            "type": "integer",
+            "title": "To Seq"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/RowChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "kept": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Kept",
+            "description": "Loans that a person had edited and the Operator chose to keep."
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "actor",
+          "agent_step_id",
+          "type",
+          "to_seq",
+          "changes",
+          "kept"
+        ],
+        "title": "Rewound"
+      },
+      "RowChange": {
+        "properties": {
+          "before": {
+            "$ref": "#/components/schemas/LedgerRow"
+          },
+          "after": {
+            "$ref": "#/components/schemas/LedgerRow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before",
+          "after"
+        ],
+        "title": "RowChange",
+        "description": "Full rows, so undoing any change is putting `before` back."
+      },
+      "RowConflict": {
+        "properties": {
+          "loan_id": {
+            "type": "string",
+            "title": "Loan Id"
+          },
+          "edited_by": {
+            "type": "string",
+            "title": "Edited By"
+          },
+          "edited_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Edited At"
+          },
+          "current": {
+            "$ref": "#/components/schemas/LedgerRow"
+          },
+          "target": {
+            "$ref": "#/components/schemas/LedgerRow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loan_id",
+          "edited_by",
+          "edited_at",
+          "current",
+          "target"
+        ],
+        "title": "RowConflict"
+      },
+      "RunCreated": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "RunCreated"
+      },
+      "RunNotPaused": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "RUN_NOT_PAUSED",
+            "title": "Code",
+            "default": "RUN_NOT_PAUSED"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Pause the run first."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "paused",
+              "finished"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "RunNotPaused"
+      },
+      "RunStarted": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Actor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means the agent."
+          },
+          "agent_step_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Step Id",
+            "description": "The agent step whose memory belongs to this moment."
+          },
+          "type": {
+            "type": "string",
+            "const": "run_started",
+            "title": "Type"
+          },
+          "loans": {
+            "type": "integer",
+            "title": "Loans"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "actor",
+          "agent_step_id",
+          "type",
+          "loans"
+        ],
+        "title": "RunStarted"
+      },
+      "RunView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "paused",
+              "finished"
+            ],
+            "title": "Status"
+          },
+          "head_seq": {
+            "type": "integer",
+            "title": "Head Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "head_seq",
+          "created_at",
+          "rows"
+        ],
+        "title": "RunView",
+        "description": "Everything a screen needs to start. Later events are applied on top of `head_seq`."
+      },
+      "Session": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "expires_at",
+          "user"
+        ],
+        "title": "Session"
+      },
+      "SignIn": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "SignIn"
+      },
+      "StaleView": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "STALE_VIEW",
+            "title": "Code",
+            "default": "STALE_VIEW"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Something happened since your screen was updated. Look again before you rewind."
+          },
+          "head_seq": {
+            "type": "integer",
+            "title": "Head Seq"
+          }
+        },
+        "type": "object",
+        "required": [
+          "head_seq"
+        ],
+        "title": "StaleView"
+      },
+      "StepFinished": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Actor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means the agent."
+          },
+          "agent_step_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Step Id",
+            "description": "The agent step whose memory belongs to this moment."
+          },
+          "type": {
+            "type": "string",
+            "const": "step_finished",
+            "title": "Type"
+          },
+          "step_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Step Id"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Arguments"
+          },
+          "result": {
+            "type": "string",
+            "title": "Result"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/RowChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "actor",
+          "agent_step_id",
+          "type",
+          "step_id",
+          "tool",
+          "arguments",
+          "result",
+          "changes"
+        ],
+        "title": "StepFinished"
+      },
+      "User": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "operator",
+              "viewer"
+            ],
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "title": "User"
+      },
+      "VersionConflict": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "VERSION_CONFLICT",
+            "title": "Code",
+            "default": "VERSION_CONFLICT"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "changed_by": {
+            "type": "string",
+            "title": "Changed By"
+          },
+          "current": {
+            "$ref": "#/components/schemas/LedgerRow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "changed_by",
+          "current"
+        ],
+        "title": "VersionConflict"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

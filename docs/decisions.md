@@ -71,3 +71,19 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 **D25. Direct Neon connection, small pool, connections checked before use.** One process does not need the pooler, and Neon closes connections when it sleeps. *Cost:* must be changed with many processes.
 
 **D26. Operator in Chromium, Viewer in Firefox, in one test.** This is literally two browsers, and it checks a second engine. *Cost:* CI installs Firefox too.
+
+## Milestone 1
+
+**D27. The role is read from the database for each request.** Taking a role away works at once. *Cost:* one small query. *Rejected:* the role inside the token, where it would stay valid for up to two hours.
+
+**D28. A row that already has the target's values is no conflict.** If a person's edit made the row equal to the target, there is nothing to choose. This makes D6 slightly narrower.
+
+**D29. In a correction, a missing field and `null` both mean "leave it".** No editable field can be empty, so the two never need to differ. An unknown field is refused, so a typing mistake is noticed.
+
+**D30. A run starts as paused until the agent exists.** The status rules are already enforced and tested. Milestone 2 starts runs.
+
+**D31. At most 100 runs a day, and runs are deleted after 24 hours, when the next one starts.** Anybody can use the demo's Operator accounts, so the database needs a limit. *Cost:* one visitor can use up the day for others. The recorded run still works then.
+
+**D32. The token secret is made at start-up when none is set.** No default secret can end up in production. *Cost:* without a set secret, a restart signs everybody out. `render.yaml` lets Render generate one.
+
+**D33. Argon2 with 19 MB and one lane.** The free server has 512 MB and a tenth of a CPU. This is a small setting, not the library's default. *Cost:* weaker than the default, which is acceptable for accounts whose password is public.

@@ -1,0 +1,73 @@
+# Decisions
+
+Newest at the bottom. Each says what was chosen, why, and what it costs.
+
+## Waiting for Shalvi
+
+| Question | What was found (25 December 2026) | Needed before |
+| --- | --- | --- |
+| **Keep the name RewindRoom?** | No well-known software product has it. But **rewindroom.app** is an active clip channel called "Rewind Room", @rewindroom on TikTok and YouTube, which says it plans to sell its clipping tool as a subscription. rewindroom.com has been registered since 2024 and showed no page. rewind-room.com is an unrelated 1998-bedroom site. The names are free on npm and PyPI. This was a web search, not a trademark check. Recommendation: fine for a portfolio project in a different field, but searches will show theirs too | Making the repo public or deploying |
+
+**A related product to know about:** Rubrik sells "Agent Rewind" (August 2025), which undoes AI agents' changes in company systems. So the README must not say or suggest that undoing an agent is a new idea. It helps in interviews: a large vendor sells a product for this problem. RewindRoom shows how such an undo works inside one app, live and with several people.
+
+## Data and undo
+
+**D1. The event log leads, LangGraph checkpoints follow.** Two stores cannot be changed in one step, so one must be the truth. *Cost:* the agent's memory is moved on resume, not at the moment of the rewind. *Rejected:* rewinding with checkpoints alone. LangGraph's docs say time travel re-runs nodes; it does not undo what they did to other data.
+
+**D2. Event log plus a current-state table.** *Cost:* two writes for each change, in one transaction. *Rejected:* replaying the log on every read (slow), and an audit table beside normal updates (it can drift from the truth unnoticed).
+
+**D3. A rewind is a new event.** History stays complete and a rewind can be undone. *Cost:* the log only grows. *Rejected:* deleting later events, which destroys the record of what the agent did.
+
+**D4. Events store full rows before and after.** Undo is then "put the old row back", for every tool. *Cost:* larger events. *Rejected:* a hand-written inverse for each tool, where every new tool is a new chance for a bug.
+
+**D5. Row lock on the run for every write.** Gives gapless numbers in commit order. *Cost:* one write at a time in each room, which is plenty here. *Rejected:* a Postgres sequence, which leaves gaps and can commit out of order, so a reconnecting client could miss an event.
+
+**D6. Any person's later edit is a conflict, also on rows the agent never touched.** The brief asks for the same-row case. This is wider, because a rewind would erase both. *Cost:* one more question to the Operator.
+
+**D7. Conflicts are per row.** Easy to explain and to show. *Cost:* keeping a row also keeps the agent's other changes to it. *Rejected:* per field, which can combine two halves into a row nobody ever saw.
+
+**D8. The agent cannot overwrite a person's row.** Otherwise it could undo a correction a second later. *Cost:* it also cannot fix another error in that row.
+
+**D9. Rewind only when paused or finished.** *Cost:* one more click. *Rejected:* rewinding under a running tool, which adds a race for no gain.
+
+**D10. 2,000 loans, not 200.** Research suggested 200, but 200 rows do not need virtualising, and an interviewer would say so. The agent sees only what its tools return, so the model cost is the same. *Cost:* about 2,000 stored rows for each run, so runs are deleted after 24 hours.
+
+## Agent
+
+**D11. LangGraph with FaultNote's own model client, without LangChain's chat models.** FaultNote already had to handle Gemini refusing a second tool call when its signature was dropped, and that client is tested. *Cost:* no ready-made LangChain integrations. LangGraph does not need them.
+
+**D12. One tool call at a time.** "Undo any step" needs a step to be one thing. *Cost:* slower runs.
+
+**D13. Pause does not cancel a model request.** The answer is saved but not acted on. *Cost:* "Pausing" can last a few seconds. *Rejected:* cancelling, which spends the quota and gains nothing.
+
+**D14. The runner is a task inside the API process.** The free plan has one instance. *Cost:* a restart interrupts runs, so start-up marks them as paused. *Rejected:* a job queue, which is a second system for one process.
+
+**D15. The eval gate replays recorded answers.** Free, repeatable, no secret in CI. *Cost:* it does not notice the provider changing its model. *Rejected:* promptfoo or DeepEval, for now. The score here is a comparison with a known ledger, which is plain Python.
+
+## Live rooms
+
+**D16. WebSocket for events, REST for commands.** Commands need status codes, typed errors and simple tests. *Cost:* two channels. *Rejected:* SSE as in FaultNote. Rooms also need presence and pings from the browser.
+
+**D17. The token goes in the first message.** *Cost:* an unauthenticated socket exists for up to 5 seconds. *Rejected:* a cookie (Vercel to Render is cross-site, and browsers restrict third-party cookies) and a token in the address (ends up in logs).
+
+**D18. `sessionStorage` for the token.** Separate for each tab, which the two-role demo needs. *Cost:* a script injected into the page could read it. The CSP allows only our own scripts, and the token lasts two hours.
+
+**D19. An in-memory hub.** *Cost:* one process only. Named openly as the first thing to change when scaling.
+
+## Browser
+
+**D20. One reducer for live, recorded and preview.** *Cost:* the undo result has to be in the event, not computed in the browser. A shared test file keeps both languages equal.
+
+**D21. Tailwind with own components.** Known from SpendWise, and small. *Cost:* long class lists. The look will be new, so it is not mistaken for SpendWise.
+
+**D22. No Redux.** Nearly all state comes from the server, and TanStack Query holds it.
+
+## Tools and delivery
+
+**D23. The type generator lives in its own small package with TypeScript 5.** `openapi-typescript` 7.13 crashes with TypeScript 7 (tried on 25 December 2026). The app stays on 7. *Cost:* a second `package-lock.json`. Remove it when the generator supports 7.
+
+**D24. FastAPI is pinned to an exact version.** It is still 0.x and had breaking releases in 2026. Other packages are held by `uv.lock`.
+
+**D25. Direct Neon connection, small pool, connections checked before use.** One process does not need the pooler, and Neon closes connections when it sleeps. *Cost:* must be changed with many processes.
+
+**D26. Operator in Chromium, Viewer in Firefox, in one test.** This is literally two browsers, and it checks a second engine. *Cost:* CI installs Firefox too.

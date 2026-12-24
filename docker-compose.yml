@@ -1,0 +1,17 @@
+# docker compose up -d --wait db
+# Port 5433, so it can run next to FaultNote's database.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: rewindroom
+      POSTGRES_PASSWORD: rewindroom # only reachable from this computer
+      POSTGRES_DB: rewindroom
+    ports: ['127.0.0.1:5433:5432']
+    volumes: ['db:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rewindroom']
+      interval: 3s
+      retries: 20
+volumes:
+  db:

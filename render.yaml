@@ -1,0 +1,13 @@
+# Only the API. The web page lives on Vercel and the database at Neon.
+services:
+  - type: web
+    name: rewindroom-api
+    runtime: docker
+    rootDir: api
+    plan: free
+    region: singapore # the closest one to India
+    healthCheckPath: /healthz
+    autoDeployTrigger: 'off' # nothing goes live without a person starting it
+    envVars:
+      - { key: REWINDROOM_DATABASE_URL, sync: false } # sync: false means Render asks for the value
+      - { key: REWINDROOM_ALLOWED_ORIGINS, sync: false }

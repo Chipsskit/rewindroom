@@ -1,0 +1,44 @@
+[project]
+name = "rewindroom"
+version = "0.1.0"
+description = "API and agent runner for RewindRoom."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi==0.168.4", # still 0.x, so a new version is a decision (docs/decisions.md, D24)
+  "uvicorn>=0.58",
+  "websockets>=17",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.16",
+  "psycopg[binary,pool]>=3.3",
+  "langgraph>=1.3.6,<2",
+  "langgraph-checkpoint-postgres>=3.3,<4",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28", "pytest>=9.2", "pytest-asyncio>=1.5", "pytest-cov>=7.1", "ruff>=0.17", "mypy>=2.5"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rewindroom"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC", "S", "PT", "C4", "RET"]
+ignore = ["S101"]
+
+[tool.mypy]
+strict = true
+packages = ["rewindroom"]
+mypy_path = "src"

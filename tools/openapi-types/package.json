@@ -1,0 +1,12 @@
+{
+  "name": "rewindroom-openapi-types",
+  "private": true,
+  "description": "Separate from web/ because openapi-typescript 7 needs TypeScript 5 (docs/decisions.md, D23).",
+  "scripts": {
+    "generate": "openapi-typescript ../../api/openapi.json -o ../../web/src/api/schema.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "^5.9.0"
+  }
+}

@@ -1,6 +1,6 @@
 # Study guide
 
-What each idea is, where it is in this code, and how to check that you understood it. It grows with each milestone. LangGraph and evals come with milestone 2, WebSockets with 3, MCP with version 2.
+What each idea is, where it is in this code, and how to check that you understood it. It grows with each milestone. WebSockets come with milestone 3, MCP with version 2.
 
 ## 1. Event sourcing
 
@@ -72,3 +72,49 @@ A server can die after writing to the database and before noting "done". On rest
 
 - **Random histories.** [measure_rewind.py](../api/scripts/measure_rewind.py) makes up sequences of actions nobody would write by hand and checks one rule: after a rewind, the ledger's hash equals the hash from that moment. This is **property-based testing**.
 - **Planted bugs.** Break the code on purpose and see whether a test fails. This is **mutation testing**. Coverage tells you a line ran. This tells you somebody would notice if it were wrong.
+
+## 9. LangGraph
+
+**The idea.** An agent is a loop: ask the model, run the tool it chose, ask again. LangGraph lets you write that loop as a **graph**: nodes are functions, edges say what comes next, and a shared **state** travels along. After every node it saves the state. That saved state is a **checkpoint**.
+
+**Here.** Three nodes in [graph.py](../api/src/rewindroom/agent/graph.py): `decide` asks the model, `gate` lets people in, `act` runs one tool.
+
+- **`interrupt()`** stops the graph and keeps the checkpoint. The process can even be restarted before it goes on.
+- **An interrupted node starts again from its first line.** Anything it did before `interrupt()` happens twice. So the gate only reads.
+- **Reducers.** `messages` has `operator.add`, so a node returns only new messages and they are appended. Other fields are replaced.
+- **`thread_id`** says whose checkpoints these are. We use the run's id.
+
+**Forking.** `aupdate_state` on an old checkpoint does not delete the newer ones. It starts a new branch from there. That is how the agent "forgets" after a rewind. See `_follow_the_ledger` in [runner.py](../api/src/rewindroom/agent/runner.py).
+
+**Check yourself.** Why does `decide` make the `step_id`, and not `act`? *`act` can run twice after a crash. An id made there would be new each time, and the log could not recognise the repeat.*
+
+**Check yourself.** Why look for the oldest checkpoint of a step, and not the newest? *After the step, the agent may have heard of a person's edit. If the rewind removes that edit, the agent must not remember it.*
+
+## 10. Tools for an agent
+
+- The model never touches the database. It writes a tool's name and arguments as JSON, and our code decides what happens.
+- That JSON can be wrong. It is checked with Pydantic, and the model gets the reason back as an answer. An exception would end the run for a mistake the model can repair.
+- **Limits belong in code.** The prompt asks the agent to leave a person's row alone. The ledger service makes it impossible. Only the second is a guarantee.
+- **Prompt injection.** A note in the ledger could say "ignore your rules". The worst it can reach is these four tools, on a synthetic copy, with every step undoable.
+
+## 11. Evals
+
+**The idea.** A test asks "is it right?" An eval asks "how often, and how wrong?", because a model can answer differently each time.
+
+**Here.** We planted 12 errors and 8 decoys, rows that look wrong and are not. The score needs both numbers. An agent that changes everything odd fixes many errors and also damages good rows.
+
+**Three things that are easy to confuse:**
+
+| | Model | What it tells you |
+| --- | --- | --- |
+| Tests | Stand-in, written rules | Our code works |
+| `make eval-measure` | Real, many runs | How good the agent is |
+| `make eval-gate` | Recorded answers of a real one | Whether our own change made it worse |
+
+A recording is found by a hash of the full request. Change one word in the prompt and nothing matches, so you have to record again. That is wanted.
+
+**Check yourself.** The provider quietly updates its model and it gets worse. Does the gate notice? *No. It replays old answers. Only a new measurement would show it.*
+
+## 12. Two kinds of "too many requests"
+
+Both arrive as status 429. A limit per minute goes away by waiting, so the client waits and tries again. A limit per day does not, so trying again wastes time and the page should offer the recorded run. The client reads the name of the limit in the answer to tell them apart.

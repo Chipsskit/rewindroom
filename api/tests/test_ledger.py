@@ -9,8 +9,16 @@ import pytest
 
 from rewindroom.db import Pool
 from rewindroom.ledger import PersonEditedError, ledger_hash
-from rewindroom.models import CorrectionRequest, LedgerRow, LoanPatch, RewindRequest
-from rewindroom.problems import InvalidInput, ProblemError, RewindConflict, RunNotPaused, StaleView, VersionConflict
+from rewindroom.models import CorrectionRequest, LedgerRow, LoanPatch, RewindRequest, changes_of
+from rewindroom.problems import (
+    InvalidInput,
+    ProblemError,
+    RewindConflict,
+    RunNotPaused,
+    RunNotRunning,
+    StaleView,
+    VersionConflict,
+)
 from tests.room import SMALL, Room
 
 A, B, C = "LN-0001", "LN-0002", "LN-0003"
@@ -35,10 +43,9 @@ async def test_the_ledger_can_be_rebuilt_from_the_seed_and_the_events(room: Room
 
     rebuilt = {loan.loan_id: LedgerRow(loan=loan, version=1, person_seq=None) for loan in SMALL.loans}
     for event in await room.ledger.get_events(room.run_id):
-        if event.type != "run_started":
-            for change in event.changes:
-                assert rebuilt[change.after.loan.loan_id] == change.before
-                rebuilt[change.after.loan.loan_id] = change.after
+        for change in changes_of(event):
+            assert rebuilt[change.after.loan.loan_id] == change.before
+            rebuilt[change.after.loan.loan_id] = change.after
     assert rebuilt == await room.rows()
 
 
@@ -116,7 +123,7 @@ async def test_the_agent_cannot_change_a_row_that_a_person_edited(room: Room) ->
 
 async def test_the_agent_cannot_write_while_the_run_is_paused(room: Room) -> None:
     step = room.ledger.record_step(room.run_id, uuid4(), tool="read_loan", arguments={}, result="")
-    await refused(RunNotPaused, step)
+    await refused(RunNotRunning, step)
 
 
 # --- Rewind --------------------------------------------------------------------------------------
@@ -271,7 +278,8 @@ async def test_runs_do_not_touch_each_other(room: Room, pool: Pool) -> None:
 async def test_old_runs_are_deleted_with_everything_in_them(room: Room, pool: Pool) -> None:
     async with pool.connection() as conn:
         await conn.execute("UPDATE runs SET created_at = now() - interval '25 hours'")
-    await Room.open(pool)
+    new = await Room.open(pool)
+    assert await new.ledger.delete_old_runs() == [room.run_id]
     async with pool.connection() as conn:
         for table in ("runs", "events"):
             row = await (await conn.execute(f"SELECT count(*) AS n FROM {table}")).fetchone()

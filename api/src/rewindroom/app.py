@@ -11,6 +11,8 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from rewindroom.agent.llm import ChatModel, OpenAICompatibleModel
+from rewindroom.agent.runner import Runner, open_checkpointer
 from rewindroom.auth import Auth
 from rewindroom.config import Settings
 from rewindroom.db import migrate, open_pool
@@ -23,17 +25,32 @@ class Health(BaseModel):
     status: Literal["ok"]
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, model: ChatModel | None = None) -> FastAPI:
     settings = settings or Settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        async with open_pool(settings.database_url.get_secret_value()) as pool:
+        url = settings.database_url.get_secret_value()
+        own_model = OpenAICompatibleModel(settings) if model is None and settings.has_model else None
+        async with open_pool(url) as pool, open_checkpointer(url) as checkpointer:
             await migrate(pool, settings.migrations_dir)
             app.state.auth = Auth(pool, settings.token_secret.get_secret_value())
-            app.state.ledger = Ledger(pool, settings.runs_per_day)
             await app.state.auth.add_demo_users()
-            yield
+            app.state.ledger = ledger = Ledger(pool, settings.runs_per_day)
+            app.state.runner = runner = Runner(
+                ledger,
+                model or own_model,
+                checkpointer,
+                max_active=settings.max_active_runs,
+                max_steps=settings.max_steps,
+            )
+            await ledger.pause_abandoned_runs()
+            try:
+                yield
+            finally:
+                await runner.close()
+                if own_model:
+                    await own_model.close()
 
     app = FastAPI(title="RewindRoom API", version="0.1.0", lifespan=lifespan)
     # A ledger is about 740 kB of JSON, or 78 kB compressed, and Render's free plan limits outgoing data.

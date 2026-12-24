@@ -53,6 +53,12 @@ class RunNotPaused(BaseModel):
     status: RunStatus
 
 
+class RunNotRunning(BaseModel):
+    code: Literal["RUN_NOT_RUNNING"] = "RUN_NOT_RUNNING"
+    message: str = "The run is not running."
+    status: RunStatus
+
+
 class RowConflict(BaseModel):
     loan_id: str
     edited_by: str
@@ -72,6 +78,18 @@ class QuotaExhausted(BaseModel):
     message: str
 
 
+class ServerBusy(BaseModel):
+    code: Literal["SERVER_BUSY"] = "SERVER_BUSY"
+    message: str = "Too many runs are working right now. Try again in a few minutes."
+
+
+class ModelUnavailable(BaseModel):
+    code: Literal["MODEL_UNAVAILABLE"] = "MODEL_UNAVAILABLE"
+    message: str = "No AI model is set up on this server, so it cannot start live runs."
+
+
+CannotStart = Annotated[QuotaExhausted | ServerBusy, Field(discriminator="code")]
+
 Problem = (
     NotSignedIn
     | NotAllowed
@@ -80,8 +98,11 @@ Problem = (
     | VersionConflict
     | StaleView
     | RunNotPaused
+    | RunNotRunning
     | RewindConflict
     | QuotaExhausted
+    | ServerBusy
+    | ModelUnavailable
 )
 RewindRefused = Annotated[StaleView | RunNotPaused | RewindConflict, Field(discriminator="code")]
 
@@ -93,8 +114,11 @@ STATUS: dict[type[BaseModel], int] = {
     VersionConflict: 409,
     StaleView: 409,
     RunNotPaused: 409,
+    RunNotRunning: 409,
     RewindConflict: 409,
     QuotaExhausted: 429,
+    ServerBusy: 429,
+    ModelUnavailable: 503,
 }
 
 

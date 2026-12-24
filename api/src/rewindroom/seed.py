@@ -34,6 +34,8 @@ _BRANCHES: tuple[tuple[str, Currency], ...] = (
     ("Paris", "EUR"),
 )
 
+BRANCH_CURRENCY = dict(_BRANCHES)
+
 
 @dataclass(frozen=True)
 class Seed:

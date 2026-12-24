@@ -17,9 +17,12 @@ _MIGRATION_LOCK = 20261225
 
 
 @asynccontextmanager
-async def open_pool(url: str, max_size: int = 8) -> AsyncIterator[Pool]:
-    """`async with pool.connection()` commits at the end, or rolls everything back on an error."""
-    kwargs: dict[str, Any] = {"row_factory": dict_row}
+async def open_pool(url: str, max_size: int = 8, autocommit: bool = False) -> AsyncIterator[Pool]:
+    """`async with pool.connection()` commits at the end, or rolls everything back on an error.
+
+    With `autocommit`, each statement is saved by itself.
+    """
+    kwargs: dict[str, Any] = {"row_factory": dict_row, "autocommit": autocommit}
     pool: Pool = AsyncConnectionPool(
         url,
         kwargs=kwargs,

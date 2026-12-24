@@ -80,10 +80,30 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 
 **D29. In a correction, a missing field and `null` both mean "leave it".** No editable field can be empty, so the two never need to differ. An unknown field is refused, so a typing mistake is noticed.
 
-**D30. A run starts as paused until the agent exists.** The status rules are already enforced and tested. Milestone 2 starts runs.
+**D30. A run starts as paused until the agent exists.** The status rules are already enforced and tested. *Ended with milestone 2:* runs now start as running.
 
 **D31. At most 100 runs a day, and runs are deleted after 24 hours, when the next one starts.** Anybody can use the demo's Operator accounts, so the database needs a limit. *Cost:* one visitor can use up the day for others. The recorded run still works then.
 
 **D32. The token secret is made at start-up when none is set.** No default secret can end up in production. *Cost:* without a set secret, a restart signs everybody out. `render.yaml` lets Render generate one.
 
 **D33. Argon2 with 19 MB and one lane.** The free server has 512 MB and a tenth of a CPU. This is a small setting, not the library's default. *Cost:* weaker than the default, which is acceptable for accounts whose password is public.
+
+## Milestone 2
+
+**D34. Resuming continues from the checkpoint and passes no answer to `interrupt()`.** The gate then runs again and reads the pause flag afresh, so Pause pressed right after Resume still stops the same tool. *Cost:* it is not the pattern shown in most LangGraph examples. *Rejected:* `Command(resume=...)`, which would carry on past the second pause.
+
+**D35. The agent's memory is written only by finished steps.** A choice that was dropped, because a person changed the ledger meanwhile, leaves no trace in the conversation. *Cost:* the model may suggest the same thing twice.
+
+**D36. Bad calls and refusals are recorded as steps without changes.** The timeline shows everything the agent tried. *Cost:* they count towards the step limit.
+
+**D37. The step limit is 60 and counts rewound steps.** Otherwise rewinding again and again could spend the whole day's quota on one run. *Cost:* a run rewound many times ends early, with a message saying so.
+
+**D38. When a missing checkpoint makes a rewind impossible to follow, the memory is completed from the log.** Found while reading the code again after all tests had passed: a crash at one exact moment, followed by a rewind to that step, left a run that could never resume. A test now covers it.
+
+**D39. `QUOTA_EXHAUSTED` is remembered until midnight Pacific time,** when Google says daily limits reset. New runs are refused at once instead of failing on their first request. *Cost:* a restart forgets it, and then one run pauses to find out again.
+
+**D40. Checkpoints use their own small connection pool.** LangGraph needs each statement saved by itself, the ledger needs transactions. Loading a checkpoint may only create plain values, never other Python objects.
+
+**D41. Tests and the eval use a stand-in: written rules that answer in the model's format.** It makes the agent testable for free and in seconds. *Cost:* it proves that our code works, and says nothing about how well an AI does. Its score is never published.
+
+**D42. The eval gate is skipped, with a warning, until a real model has been recorded once.** *Rejected:* recording the stand-in to have a green gate, which would look like a measured AI. *Rejected:* a gate that fails until then, which would teach everybody to ignore a red build.

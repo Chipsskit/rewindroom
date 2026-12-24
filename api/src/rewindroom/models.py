@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 Currency = Literal["INR", "USD", "SGD", "EUR"]
 LoanStatus = Literal["active", "merged"]
 RunStatus = Literal["running", "paused", "finished"]
+PauseReason = Literal["requested", "server_restarted", "model_unavailable", "quota_exhausted", "internal_error"]
 Role = Literal["operator", "viewer"]
 
 
@@ -108,8 +109,43 @@ class Rewound(_Event):
     kept: list[str] = Field(description="Loans that a person had edited and the Operator chose to keep.")
 
 
-Event = Annotated[RunStarted | StepFinished | Corrected | Rewound, Field(discriminator="type")]
+class PauseRequested(_Event):
+    type: Literal["pause_requested"]
+
+
+class NextStep(BaseModel):
+    """What the agent was about to do. It is information, not a question: nobody has to agree to it."""
+
+    tool: str
+    arguments: dict[str, Any]
+
+
+class Paused(_Event):
+    type: Literal["paused"]
+    reason: PauseReason
+    next_step: NextStep | None
+
+
+class Resumed(_Event):
+    type: Literal["resumed"]
+
+
+class RunFinished(_Event):
+    type: Literal["run_finished"]
+    reason: Literal["done", "step_limit"]
+    summary: str
+
+
+Event = Annotated[
+    RunStarted | StepFinished | Corrected | Rewound | PauseRequested | Paused | Resumed | RunFinished,
+    Field(discriminator="type"),
+]
 event_adapter: TypeAdapter[Event] = TypeAdapter(Event)
+
+
+def changes_of(event: Event) -> list[RowChange]:
+    """The rows an event changed. Most kinds of events change none."""
+    return event.changes if isinstance(event, StepFinished | Corrected | Rewound) else []
 
 
 # --- Requests and answers ----------------------------------------------------------------------
@@ -137,6 +173,7 @@ class RunView(BaseModel):
 
     id: UUID
     status: RunStatus
+    pause_requested: bool = Field(description="Someone pressed Pause and the current step is still finishing.")
     head_seq: int
     created_at: datetime
     rows: list[LedgerRow]

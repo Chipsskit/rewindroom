@@ -16,6 +16,7 @@ from rewindroom.app import create_app
 from rewindroom.auth import Auth
 from rewindroom.config import Settings
 from rewindroom.db import Pool, migrate, open_pool
+from tests.models import BrokenModel
 from tests.room import Room
 
 TEST_DATABASE = os.environ.get(
@@ -68,5 +69,5 @@ async def room(pool: Pool) -> Room:
 
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
-    with TestClient(create_app(settings)) as client:
+    with TestClient(create_app(settings, model=BrokenModel())) as client:
         yield client

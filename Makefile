@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db api web types check check-api check-web e2e measure-rewind
+.PHONY: help setup db api web types check check-api check-web e2e measure-rewind eval-record eval-measure eval-gate
 
 help:      ## Show the commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 18
@@ -34,6 +34,15 @@ check:     ## Format, lint, types, tests and build, API and web at the same time
 
 measure-rewind: db ## Rewind 100 random histories and compare the ledgers
 	cd api && uv run python -m scripts.measure_rewind postgresql://rewindroom:rewindroom@localhost:5433/rewindroom_test
+
+eval-record: db ## Run the agent once with the model from .env, save its answers and score
+	cd api && uv run python -m evals.run record
+
+eval-measure: db ## Run the agent 20 times with the model from .env, for published numbers
+	cd api && uv run python -m evals.run measure
+
+eval-gate: db ## Replay the saved answers. Fails when the agent got worse. No key needed
+	cd api && uv run python -m evals.run gate
 
 e2e: db    ## Browser tests against the real API and the built page
 	cd web && npm run e2e

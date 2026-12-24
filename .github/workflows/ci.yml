@@ -28,6 +28,14 @@ jobs:
       - run: uv run ruff check . && uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest --cov=rewindroom
+      # Needs the answers of a real model, saved once with `make eval-record`.
+      - name: Agent eval gate
+        if: hashFiles('api/evals/results/gate.json') != ''
+        run: uv run python -m evals.run gate
+        env: { REWINDROOM_DATABASE_URL: 'postgresql://rewindroom:rewindroom@localhost:5433/rewindroom' }
+      - name: Agent eval gate is not active yet
+        if: hashFiles('api/evals/results/gate.json') == ''
+        run: echo "::warning::No recorded model run yet, so the agent's real score is not checked."
 
   web:
     name: Web - format, lint, types, tests, build

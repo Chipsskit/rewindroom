@@ -43,6 +43,7 @@ class Room:
         ledger = Ledger(pool, runs_per_day=10_000)
         asha = await find_user(pool, "Asha")
         room = cls(pool, ledger, await ledger.create_run(asha, loans), asha, await find_user(pool, "Kabir"))
+        await room.set_status("paused")  # no agent here: the tests play its part
         await room.remember(1)
         return room
 

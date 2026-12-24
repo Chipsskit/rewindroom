@@ -2,7 +2,7 @@
 
 An AI agent repairs a messy, synthetic loan ledger while signed-in people watch. An Operator can pause it, correct it, or rewind the ledger to any earlier step.
 
-**Status:** milestone 1 is built: ledger, event log, corrections, rewind, sign-in and roles. The agent, live rooms and the screen are still design. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D33).
+**Status:** milestones 1 and 2 are built: ledger, event log, corrections, rewind, sign-in, roles, and the agent with pause, resume and recovery. The agent has been tested with a scripted stand-in, not yet with a real model. Live rooms and the screen are still design. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D42).
 
 ## The one idea to remember
 
@@ -61,7 +61,7 @@ erDiagram
   runs ||--o{ ledger_rows : "has its own copy of"
 
   users { text role "operator or viewer" text password_hash }
-  runs { uuid id "also room id and LangGraph thread_id" text status int head_seq uuid agent_step_id }
+  runs { uuid id "also room id and LangGraph thread_id" text status bool pause_requested int head_seq uuid agent_step_id }
   events { int seq "1, 2, 3 in each run, no gaps" text type uuid actor_id "null means the agent" uuid step_id uuid agent_step_id jsonb payload }
   ledger_rows { text loan_id jsonb data int version int person_seq }
 ```
@@ -71,7 +71,8 @@ erDiagram
 - **`version`** goes up on every change and never comes back down, even on a rewind.
 - **`person_seq`** is the sequence number of the newest person's edit that the row still contains, or null. It is part of the saved row state, so a rewind restores it too.
 - **`agent_step_id`** on an event names the agent step whose memory belongs to that moment.
-- LangGraph's own tables will hold the checkpoints, and `runs` gets a `pause_requested` column (milestone 2).
+- LangGraph's own tables hold the checkpoints. They are deleted together with their run.
+- Eight event types. Three change rows: `step_finished`, `corrected`, `rewound`. Five only tell what happened: `run_started`, `pause_requested`, `paused` (with a reason and the next step), `resumed`, `run_finished`.
 
 Amounts are whole minor units (paise, cents), never decimals.
 
@@ -110,13 +111,13 @@ The gate is its own node because LangGraph restarts an interrupted node from its
 | Tool | Kind | What it does |
 | --- | --- | --- |
 | `find_suspects(check)` | read | Runs one of four checks, returns at most 20 loans with evidence |
-| `read_loan(loan_id)` | read | One loan with its repayments and source note |
+| `read_loan(loan_id)` | read | One loan as it is now, with its source note |
 | `correct_field(loan_id, field, value, reason)` | write | Changes one allowed field |
 | `merge_duplicate(keep_id, duplicate_id, reason)` | write | Closes a duplicate and links it to the loan that stays |
 
 The checks find *suspects*, not errors. Some suspects are correct, such as a borrower who overpaid and really has a negative balance. The agent has to read the evidence, which is what makes the eval worth running.
 
-Tool limits are in code, not in the prompt: allowed fields only, 40 steps a run, and **the agent cannot write to a row that holds a person's edit**. It gets a refusal and moves on. Text in the ledger is data, so an instruction hidden in a note can reach nothing beyond these four tools.
+Tool limits are in code, not in the prompt: allowed fields only, 60 steps a run (rewound steps count too), and **the agent cannot write to a row that holds a person's edit**. It gets a refusal and moves on. Text in the ledger is data, so an instruction hidden in a note can reach nothing beyond these four tools.
 
 ### Exactly once
 
@@ -170,6 +171,8 @@ sequenceDiagram
 
 **The agent's memory.** The `rewound` event names the target's `agent_step_id`. On resume, the runner finds the checkpoint in LangGraph's history where that step had just finished, forks it with `update_state`, adds a note about the rewind and any person's edits that still stand, and continues from `decide`. If the server dies between rewind and resume, nothing is lost, because the fork is worked out from the log.
 
+One case needs more: the server died after a tool's ledger change was saved and before its checkpoint was, and someone rewinds to exactly that step. No checkpoint fits. The runner then completes the memory itself, from the choice saved before the step and the result in the log.
+
 This behaviour (pause before the tool, re-deciding, forking by step id) was tried in a throwaway script against LangGraph 1.3.6 before this was written.
 
 ## Live rooms
@@ -202,10 +205,10 @@ Sign-in returns a signed token that lasts two hours. It is kept in `sessionStora
 | Route | Role | Notable answers |
 | --- | --- | --- |
 | `POST /v1/sessions` | none | 200 token, 401 |
-| `POST /v1/runs` | operator | 201, 429 `QUOTA_EXHAUSTED` |
+| `POST /v1/runs` | operator | 201, 429 `QUOTA_EXHAUSTED` or `SERVER_BUSY`, 503 `MODEL_UNAVAILABLE` |
 | `GET /v1/runs/{id}` | any | Snapshot: rows, state, `head_seq` |
 | `GET /v1/runs/{id}/events?after=` | any | Events in order |
-| `POST /v1/runs/{id}/pause`, `/resume` | operator | 202, 409 |
+| `POST /v1/runs/{id}/pause`, `/resume` | operator | 202, 409 `RUN_NOT_RUNNING`, `RUN_NOT_PAUSED`. Resume also has the answers of a start |
 | `POST /v1/runs/{id}/corrections` | operator | 200, 409 `VERSION_CONFLICT` with who changed it |
 | `POST /v1/runs/{id}/rewinds` | operator | 200, 409 `STALE_VIEW`, `REWIND_CONFLICT`, `RUN_NOT_PAUSED` |
 | `WS /v1/runs/{id}/ws` | any | Events and presence |
@@ -254,13 +257,13 @@ The API also has its own daily limit on runs, and at most 3 run at the same time
 
 | Level | What it proves |
 | --- | --- |
-| pytest, no database | Tools, seed, agent routing with a scripted model |
-| pytest with Postgres | Write path, rewind hashes, conflicts, every role on every command, simultaneous writers, reconnect without loss or duplicates |
+| pytest, no database | Tools, seed, model client, scoring |
+| pytest with Postgres | The agent with a stand-in model and real checkpoints, write path, rewind hashes, conflicts, every role on every command, simultaneous writers, reconnect without loss or duplicates |
 | Vitest | `applyEvent`, grid, timeline, error handling |
 | Playwright | Real API, real Postgres, scripted model. **One test drives an Operator in Chromium and a Viewer in Firefox** through run, pause, correct, resume and rewind |
 | Eval gate | The agent on the seeded ledger |
 
-**The eval.** The seed plants a known number of errors and of correct-but-odd decoys. The score is: errors fixed, wrong edits, steps used. A real model is run by hand and its answers are recorded, keyed by a hash of the full request. CI replays them without a key and fails if the score drops. A changed prompt has no recordings, so it must be measured again. **The limit:** this catches changes in our prompt, tools and code. It does not notice the provider changing its model.
+**The eval.** The seed plants a known number of errors and of correct-but-odd decoys. The score is: errors fixed, wrong edits, steps used. A real model is run by hand and its answers are recorded, keyed by a hash of the full request. CI replays them without a key and fails if the score drops. A changed prompt has no recordings, so it must be measured again. **Until the first recording exists, CI skips this step and shows a warning.** What CI always checks is a complete run with a scripted stand-in, and that a careless one is noticed. **The limit:** this catches changes in our prompt, tools and code. It does not notice the provider changing its model.
 
 ## Numbers to publish
 
@@ -270,7 +273,7 @@ Each comes from a script in this repo, with its date and machine.
 
 | Still to measure | How |
 | --- | --- |
-| Errors fixed and wrong edits, over 20 runs | `evals`, with model name and date |
+| Errors fixed and wrong edits, over 20 runs | `make eval-measure`, with model name and date |
 | Tool call to screen, p50 and p95 | Server and browser on one machine, so both share a clock |
 | First screen with the API unreachable | Playwright against the deployed site, API blocked |
 
@@ -300,7 +303,7 @@ Each comes from a script in this repo, with its date and machine.
 Each ends with green CI and its docs: study guide, interview prep, decisions.
 
 1. **Ledger (built).** Schema, seed, event log, corrections, rewind with conflicts, sign-in, roles, API tests. No agent, no screen. The hardest part comes first, where it is cheapest to test.
-2. **Agent.** Graph, four tools, pause, resume, recovery, eval and gate.
+2. **Agent (built, first real-model score missing).** Graph, four tools, pause, resume, recovery, eval and gate.
 3. **Room.** WebSocket, grid, timeline, presence, controls, two-browser test.
 4. **First screen and launch.** Recorded run, wake-up, quota fallback, measurements, README, deploy (only on your yes).
 

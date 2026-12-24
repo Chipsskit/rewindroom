@@ -145,7 +145,32 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QuotaExhausted"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/QuotaExhausted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ServerBusy"
+                    }
+                  ],
+                  "title": "Response 429 Startrun",
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "QUOTA_EXHAUSTED": "#/components/schemas/QuotaExhausted",
+                      "SERVER_BUSY": "#/components/schemas/ServerBusy"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelUnavailable"
                 }
               }
             }
@@ -156,6 +181,208 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/v1/runs/{run_id}/pause": {
+      "post": {
+        "summary": "Pause",
+        "description": "202, because the tool or model call that is under way finishes first. The `paused` event tells when.",
+        "operationId": "pauseRun",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidInput"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAllowed"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunNotRunning"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
+      }
+    },
+    "/v1/runs/{run_id}/resume": {
+      "post": {
+        "summary": "Resume",
+        "operationId": "resumeRun",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotSignedIn"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidInput"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAllowed"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/QuotaExhausted"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ServerBusy"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "code",
+                    "mapping": {
+                      "QUOTA_EXHAUSTED": "#/components/schemas/QuotaExhausted",
+                      "SERVER_BUSY": "#/components/schemas/ServerBusy"
+                    }
+                  },
+                  "title": "Response 429 Resumerun"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelUnavailable"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunNotPaused"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        }
       }
     },
     "/v1/runs/{run_id}": {
@@ -275,6 +502,18 @@
                       },
                       {
                         "$ref": "#/components/schemas/Rewound"
+                      },
+                      {
+                        "$ref": "#/components/schemas/PauseRequested"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Paused"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Resumed"
+                      },
+                      {
+                        "$ref": "#/components/schemas/RunFinished"
                       }
                     ],
                     "discriminator": {
@@ -283,7 +522,11 @@
                         "run_started": "#/components/schemas/RunStarted",
                         "step_finished": "#/components/schemas/StepFinished",
                         "corrected": "#/components/schemas/Corrected",
-                        "rewound": "#/components/schemas/Rewound"
+                        "rewound": "#/components/schemas/Rewound",
+                        "pause_requested": "#/components/schemas/PauseRequested",
+                        "paused": "#/components/schemas/Paused",
+                        "resumed": "#/components/schemas/Resumed",
+                        "run_finished": "#/components/schemas/RunFinished"
                       }
                     }
                   },
@@ -374,6 +617,18 @@
                     },
                     {
                       "$ref": "#/components/schemas/Rewound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PauseRequested"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Paused"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Resumed"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunFinished"
                     }
                   ],
                   "discriminator": {
@@ -382,7 +637,11 @@
                       "run_started": "#/components/schemas/RunStarted",
                       "step_finished": "#/components/schemas/StepFinished",
                       "corrected": "#/components/schemas/Corrected",
-                      "rewound": "#/components/schemas/Rewound"
+                      "rewound": "#/components/schemas/Rewound",
+                      "pause_requested": "#/components/schemas/PauseRequested",
+                      "paused": "#/components/schemas/Paused",
+                      "resumed": "#/components/schemas/Resumed",
+                      "run_finished": "#/components/schemas/RunFinished"
                     }
                   },
                   "title": "Response Correctloan"
@@ -492,6 +751,18 @@
                     },
                     {
                       "$ref": "#/components/schemas/Rewound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PauseRequested"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Paused"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Resumed"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RunFinished"
                     }
                   ],
                   "discriminator": {
@@ -500,7 +771,11 @@
                       "run_started": "#/components/schemas/RunStarted",
                       "step_finished": "#/components/schemas/StepFinished",
                       "corrected": "#/components/schemas/Corrected",
-                      "rewound": "#/components/schemas/Rewound"
+                      "rewound": "#/components/schemas/Rewound",
+                      "pause_requested": "#/components/schemas/PauseRequested",
+                      "paused": "#/components/schemas/Paused",
+                      "resumed": "#/components/schemas/Resumed",
+                      "run_finished": "#/components/schemas/RunFinished"
                     }
                   },
                   "title": "Response Rewindrun"
@@ -940,6 +1215,43 @@
         "title": "LoanPatch",
         "description": "The fields that may change. A field that is left out, or null, stays as it is."
       },
+      "ModelUnavailable": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "MODEL_UNAVAILABLE",
+            "title": "Code",
+            "default": "MODEL_UNAVAILABLE"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "No AI model is set up on this server, so it cannot start live runs."
+          }
+        },
+        "type": "object",
+        "title": "ModelUnavailable"
+      },
+      "NextStep": {
+        "properties": {
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Arguments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tool",
+          "arguments"
+        ],
+        "title": "NextStep",
+        "description": "What the agent was about to do. It is information, not a question: nobody has to agree to it."
+      },
       "NotAllowed": {
         "properties": {
           "code": {
@@ -993,6 +1305,131 @@
         "type": "object",
         "title": "NotSignedIn"
       },
+      "PauseRequested": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Actor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means the agent."
+          },
+          "agent_step_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Step Id",
+            "description": "The agent step whose memory belongs to this moment."
+          },
+          "type": {
+            "type": "string",
+            "const": "pause_requested",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "actor",
+          "agent_step_id",
+          "type"
+        ],
+        "title": "PauseRequested"
+      },
+      "Paused": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Actor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means the agent."
+          },
+          "agent_step_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Step Id",
+            "description": "The agent step whose memory belongs to this moment."
+          },
+          "type": {
+            "type": "string",
+            "const": "paused",
+            "title": "Type"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "server_restarted",
+              "model_unavailable",
+              "quota_exhausted",
+              "internal_error"
+            ],
+            "title": "Reason"
+          },
+          "next_step": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NextStep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "actor",
+          "agent_step_id",
+          "type",
+          "reason",
+          "next_step"
+        ],
+        "title": "Paused"
+      },
       "QuotaExhausted": {
         "properties": {
           "code": {
@@ -1034,6 +1471,57 @@
           "action"
         ],
         "title": "Resolution"
+      },
+      "Resumed": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Actor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means the agent."
+          },
+          "agent_step_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Step Id",
+            "description": "The agent step whose memory belongs to this moment."
+          },
+          "type": {
+            "type": "string",
+            "const": "resumed",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "actor",
+          "agent_step_id",
+          "type"
+        ],
+        "title": "Resumed"
       },
       "RewindConflict": {
         "properties": {
@@ -1227,6 +1715,71 @@
         ],
         "title": "RunCreated"
       },
+      "RunFinished": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "actor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Actor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null means the agent."
+          },
+          "agent_step_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Step Id",
+            "description": "The agent step whose memory belongs to this moment."
+          },
+          "type": {
+            "type": "string",
+            "const": "run_finished",
+            "title": "Type"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "done",
+              "step_limit"
+            ],
+            "title": "Reason"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "created_at",
+          "actor",
+          "agent_step_id",
+          "type",
+          "reason",
+          "summary"
+        ],
+        "title": "RunFinished"
+      },
       "RunNotPaused": {
         "properties": {
           "code": {
@@ -1255,6 +1808,35 @@
           "status"
         ],
         "title": "RunNotPaused"
+      },
+      "RunNotRunning": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "RUN_NOT_RUNNING",
+            "title": "Code",
+            "default": "RUN_NOT_RUNNING"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "The run is not running."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "paused",
+              "finished"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "RunNotRunning"
       },
       "RunStarted": {
         "properties": {
@@ -1328,6 +1910,11 @@
             ],
             "title": "Status"
           },
+          "pause_requested": {
+            "type": "boolean",
+            "title": "Pause Requested",
+            "description": "Someone pressed Pause and the current step is still finishing."
+          },
           "head_seq": {
             "type": "integer",
             "title": "Head Seq"
@@ -1349,12 +1936,30 @@
         "required": [
           "id",
           "status",
+          "pause_requested",
           "head_seq",
           "created_at",
           "rows"
         ],
         "title": "RunView",
         "description": "Everything a screen needs to start. Later events are applied on top of `head_seq`."
+      },
+      "ServerBusy": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "SERVER_BUSY",
+            "title": "Code",
+            "default": "SERVER_BUSY"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": "Too many runs are working right now. Try again in a few minutes."
+          }
+        },
+        "type": "object",
+        "title": "ServerBusy"
       },
       "Session": {
         "properties": {

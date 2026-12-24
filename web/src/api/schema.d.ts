@@ -75,6 +75,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/runs/{run_id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pause
+         * @description 202, because the tool or model call that is under way finishes first. The `paused` event tells when.
+         */
+        post: operations["pauseRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/runs/{run_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume */
+        post: operations["resumeRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -298,6 +335,32 @@ export interface components {
              */
             status?: "active" | null;
         };
+        /** ModelUnavailable */
+        ModelUnavailable: {
+            /**
+             * Code
+             * @default MODEL_UNAVAILABLE
+             * @constant
+             */
+            code: "MODEL_UNAVAILABLE";
+            /**
+             * Message
+             * @default No AI model is set up on this server, so it cannot start live runs.
+             */
+            message: string;
+        };
+        /**
+         * NextStep
+         * @description What the agent was about to do. It is information, not a question: nobody has to agree to it.
+         */
+        NextStep: {
+            /** Tool */
+            tool: string;
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
+        };
         /** NotAllowed */
         NotAllowed: {
             /**
@@ -337,12 +400,61 @@ export interface components {
              */
             message: string;
         };
+        /** PauseRequested */
+        PauseRequested: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** @description Null means the agent. */
+            actor: components["schemas"]["Actor"] | null;
+            /**
+             * Agent Step Id
+             * @description The agent step whose memory belongs to this moment.
+             */
+            agent_step_id: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "pause_requested";
+        };
+        /** Paused */
+        Paused: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** @description Null means the agent. */
+            actor: components["schemas"]["Actor"] | null;
+            /**
+             * Agent Step Id
+             * @description The agent step whose memory belongs to this moment.
+             */
+            agent_step_id: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "paused";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "requested" | "server_restarted" | "model_unavailable" | "quota_exhausted" | "internal_error";
+            next_step: components["schemas"]["NextStep"] | null;
+        };
         /** QuotaExhausted */
         QuotaExhausted: {
             /**
-             * Code
-             * @default QUOTA_EXHAUSTED
-             * @constant
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
             code: "QUOTA_EXHAUSTED";
             /** Message */
@@ -358,6 +470,28 @@ export interface components {
              * @enum {string}
              */
             action: "keep" | "restore";
+        };
+        /** Resumed */
+        Resumed: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** @description Null means the agent. */
+            actor: components["schemas"]["Actor"] | null;
+            /**
+             * Agent Step Id
+             * @description The agent step whose memory belongs to this moment.
+             */
+            agent_step_id: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "resumed";
         };
         /** RewindConflict */
         RewindConflict: {
@@ -453,6 +587,35 @@ export interface components {
              */
             id: string;
         };
+        /** RunFinished */
+        RunFinished: {
+            /** Seq */
+            seq: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** @description Null means the agent. */
+            actor: components["schemas"]["Actor"] | null;
+            /**
+             * Agent Step Id
+             * @description The agent step whose memory belongs to this moment.
+             */
+            agent_step_id: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "run_finished";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "done" | "step_limit";
+            /** Summary */
+            summary: string;
+        };
         /** RunNotPaused */
         RunNotPaused: {
             /**
@@ -463,6 +626,25 @@ export interface components {
             /**
              * Message
              * @default Pause the run first.
+             */
+            message: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "paused" | "finished";
+        };
+        /** RunNotRunning */
+        RunNotRunning: {
+            /**
+             * Code
+             * @default RUN_NOT_RUNNING
+             * @constant
+             */
+            code: "RUN_NOT_RUNNING";
+            /**
+             * Message
+             * @default The run is not running.
              */
             message: string;
             /**
@@ -510,6 +692,11 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "paused" | "finished";
+            /**
+             * Pause Requested
+             * @description Someone pressed Pause and the current step is still finishing.
+             */
+            pause_requested: boolean;
             /** Head Seq */
             head_seq: number;
             /**
@@ -519,6 +706,19 @@ export interface components {
             created_at: string;
             /** Rows */
             rows: components["schemas"]["LedgerRow"][];
+        };
+        /** ServerBusy */
+        ServerBusy: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            code: "SERVER_BUSY";
+            /**
+             * Message
+             * @default Too many runs are working right now. Try again in a few minutes.
+             */
+            message: string;
         };
         /** Session */
         Session: {
@@ -761,7 +961,168 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["QuotaExhausted"];
+                    "application/json": components["schemas"]["QuotaExhausted"] | components["schemas"]["ServerBusy"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelUnavailable"];
+                };
+            };
+        };
+    };
+    pauseRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotAllowed"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFound"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunNotRunning"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidInput"];
+                };
+            };
+        };
+    };
+    resumeRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotSignedIn"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotAllowed"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotFound"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunNotPaused"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidInput"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotaExhausted"] | components["schemas"]["ServerBusy"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelUnavailable"];
                 };
             };
         };
@@ -834,7 +1195,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": (components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"])[];
+                    "application/json": (components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"] | components["schemas"]["PauseRequested"] | components["schemas"]["Paused"] | components["schemas"]["Resumed"] | components["schemas"]["RunFinished"])[];
                 };
             };
             /** @description Unauthorized */
@@ -887,7 +1248,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"];
+                    "application/json": components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"] | components["schemas"]["PauseRequested"] | components["schemas"]["Paused"] | components["schemas"]["Resumed"] | components["schemas"]["RunFinished"];
                 };
             };
             /** @description Unauthorized */
@@ -958,7 +1319,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"];
+                    "application/json": components["schemas"]["RunStarted"] | components["schemas"]["StepFinished"] | components["schemas"]["Corrected"] | components["schemas"]["Rewound"] | components["schemas"]["PauseRequested"] | components["schemas"]["Paused"] | components["schemas"]["Resumed"] | components["schemas"]["RunFinished"];
                 };
             };
             /** @description Unauthorized */

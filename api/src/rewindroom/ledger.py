@@ -8,7 +8,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from psycopg.types.json import Jsonb
@@ -20,12 +20,16 @@ from rewindroom.models import (
     LedgerRow,
     Loan,
     LoanPatch,
+    NextStep,
+    PauseReason,
     RewindRequest,
     Rewound,
     RowChange,
+    RunStatus,
     RunView,
     StepFinished,
     User,
+    changes_of,
     event_adapter,
 )
 from rewindroom.problems import (
@@ -37,6 +41,7 @@ from rewindroom.problems import (
     RewindConflict,
     RowConflict,
     RunNotPaused,
+    RunNotRunning,
     StaleView,
     VersionConflict,
 )
@@ -93,20 +98,49 @@ class Ledger:
                 raise _no_run()
             return await _events_after(conn, run_id, after)
 
+    async def get_person_edits(self, run_id: UUID, after: int) -> list[LedgerRow]:
+        """Rows that hold a person's edit made after event `after`."""
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                "SELECT loan, version, person_seq FROM ledger_rows WHERE run_id = %s AND person_seq > %s",
+                (run_id, after),
+            )
+            return [LedgerRow(**row) for row in await cursor.fetchall()]
+
+    async def is_pause_requested(self, run_id: UUID) -> bool:
+        async with self._pool.connection() as conn:
+            row = await (await conn.execute("SELECT pause_requested FROM runs WHERE id = %s", (run_id,))).fetchone()
+        return row is not None and row["pause_requested"]
+
+    async def count_steps(self, run_id: UUID) -> int:
+        """All steps of the run, also the ones that were rewound."""
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute(
+                "SELECT count(*) AS n FROM events WHERE run_id = %s AND type = 'step_finished'", (run_id,)
+            )
+            row = await cursor.fetchone()
+        assert row is not None
+        steps: int = row["n"]
+        return steps
+
     # --- Writing -------------------------------------------------------------------------------
+
+    async def delete_old_runs(self) -> list[UUID]:
+        """Returns the deleted ids, because LangGraph keeps its checkpoints in tables of its own."""
+        async with self._pool.connection() as conn:
+            cursor = await conn.execute("DELETE FROM runs WHERE created_at < now() - %s RETURNING id", (KEEP_RUNS_FOR,))
+            return [row["id"] for row in await cursor.fetchall()]
 
     async def create_run(self, user: User, loans: Sequence[Loan]) -> UUID:
         async with self._pool.connection() as conn:
             # Two people may start at the same moment. Counting has to wait for the other one's insert.
             await conn.execute("SELECT pg_advisory_xact_lock(hashtext('create_run'))")
-            await conn.execute("DELETE FROM runs WHERE created_at < now() - %s", (KEEP_RUNS_FOR,))
             count = await (await conn.execute("SELECT count(*) AS n FROM runs")).fetchone()
             if count and count["n"] >= self._runs_per_day:
                 raise ProblemError(QuotaExhausted(message="All live runs for today are used. Try again tomorrow."))
-            # Paused, because no agent is attached yet. Milestone 2 starts it.
             run = await (
                 await conn.execute(
-                    "INSERT INTO runs (created_by, status) VALUES (%s, 'paused') RETURNING *", (user.id,)
+                    "INSERT INTO runs (created_by, status) VALUES (%s, 'running') RETURNING *", (user.id,)
                 )
             ).fetchone()
             assert run is not None
@@ -147,7 +181,7 @@ class Ledger:
             if done := await _find_step(conn, run_id, step_id):
                 return done
             if run["status"] != "running":
-                raise ProblemError(RunNotPaused(message="The run is not running.", status=run["status"]))
+                raise ProblemError(RunNotRunning(status=run["status"]))
             changes = []
             for write in writes:
                 row = await _row(conn, run_id, write.loan_id)
@@ -159,6 +193,50 @@ class Ledger:
             event = await _append(conn, run, "step_finished", payload, step_id=step_id, agent_step_id=step_id)
         assert isinstance(event, StepFinished)
         return event
+
+    # --- Running and pausing -------------------------------------------------------------------
+
+    async def request_pause(self, run_id: UUID, user: User) -> None:
+        """Asks the agent to stop before its next tool call. Asking twice is the same as asking once."""
+        async with self._pool.connection() as conn:
+            run = await _lock(conn, run_id)
+            if run["status"] != "running":
+                raise ProblemError(RunNotRunning(status=run["status"]))
+            if not run["pause_requested"]:
+                await conn.execute("UPDATE runs SET pause_requested = true WHERE id = %s", (run_id,))
+                await _append(conn, run, "pause_requested", {}, actor_id=user.id)
+
+    async def resume(self, run_id: UUID, user: User) -> None:
+        async with self._pool.connection() as conn:
+            run = await _lock(conn, run_id)
+            if run["status"] != "paused":
+                message = "The run is not paused." if run["status"] == "running" else "The run is finished."
+                raise ProblemError(RunNotPaused(message=message, status=run["status"]))
+            await _set_status(conn, run_id, "running")
+            await _append(conn, run, "resumed", {}, actor_id=user.id)
+
+    async def mark_paused(self, run_id: UUID, reason: PauseReason, next_step: NextStep | None = None) -> None:
+        async with self._pool.connection() as conn:
+            run = await _lock(conn, run_id)
+            if run["status"] == "running":
+                await _set_status(conn, run_id, "paused")
+                payload = {"reason": reason, "next_step": next_step.model_dump(mode="json") if next_step else None}
+                await _append(conn, run, "paused", payload)
+
+    async def mark_finished(self, run_id: UUID, reason: Literal["done", "step_limit"], summary: str) -> None:
+        async with self._pool.connection() as conn:
+            run = await _lock(conn, run_id)
+            if run["status"] == "running":
+                await _set_status(conn, run_id, "finished")
+                await _append(conn, run, "run_finished", {"reason": reason, "summary": summary})
+
+    async def pause_abandoned_runs(self) -> int:
+        """At start-up nothing can be running. What says so was cut off by a restart."""
+        async with self._pool.connection() as conn:
+            rows = await (await conn.execute("SELECT id FROM runs WHERE status = 'running'")).fetchall()
+        for row in rows:
+            await self.mark_paused(row["id"], "server_restarted")
+        return len(rows)
 
     async def rewind(self, run_id: UUID, user: User, request: RewindRequest) -> Rewound:
         """Puts the ledger back to the moment after event `to_seq`, as one new event."""
@@ -200,7 +278,7 @@ class Ledger:
                 conn, run, "rewound", payload, actor_id=user.id, agent_step_id=moment["agent_step_id"]
             )
             # A finished run has work to do again.
-            await conn.execute("UPDATE runs SET status = 'paused' WHERE id = %s", (run_id,))
+            await _set_status(conn, run_id, "paused")
         assert isinstance(event, Rewound)
         return event
 
@@ -218,9 +296,8 @@ def _rows_before(later: Sequence[Event]) -> dict[str, LedgerRow]:
     """For each loan changed in these events, the row as it was before the first change."""
     rows: dict[str, LedgerRow] = {}
     for event in later:
-        if event.type != "run_started":
-            for change in event.changes:
-                rows.setdefault(change.before.loan.loan_id, change.before)
+        for change in changes_of(event):
+            rows.setdefault(change.before.loan.loan_id, change.before)
     return rows
 
 
@@ -250,6 +327,10 @@ async def _lock(conn: Conn, run_id: UUID) -> dict[str, Any]:
     if run is None:
         raise _no_run()
     return run
+
+
+async def _set_status(conn: Conn, run_id: UUID, status: RunStatus) -> None:
+    await conn.execute("UPDATE runs SET status = %s, pause_requested = false WHERE id = %s", (status, run_id))
 
 
 async def _rows(conn: Conn, run_id: UUID, loan_ids: list[str]) -> dict[str, LedgerRow]:
@@ -306,7 +387,7 @@ async def _append(
     agent_step_id: UUID | None = None,
 ) -> Event:
     """Adds the next event. Only call it while holding the lock of `_lock`."""
-    if kind == "corrected":  # a person's edit does not change what the agent remembers
+    if kind not in ("step_finished", "rewound"):  # only these two change what the agent remembers
         agent_step_id = run["agent_step_id"]
     if "changes" in payload:
         payload = payload | {"changes": [change.model_dump(mode="json") for change in payload["changes"]]}

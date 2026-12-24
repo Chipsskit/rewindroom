@@ -8,6 +8,7 @@ dependencies = [
   "uvicorn>=0.58",
   "websockets>=17",
   "argon2-cffi>=25.1",
+  "httpx>=0.28",
   "pyjwt>=2.15",
   "pydantic>=2.14",
   "pydantic-settings>=2.16",
@@ -17,7 +18,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["httpx>=0.28", "pytest>=9.2", "pytest-asyncio>=1.5", "pytest-cov>=7.1", "ruff>=0.17", "mypy>=2.5"]
+dev = ["pytest>=9.2", "pytest-asyncio>=1.5", "pytest-cov>=7.1", "ruff>=0.17", "mypy>=2.5"]
 
 [build-system]
 requires = ["hatchling"]

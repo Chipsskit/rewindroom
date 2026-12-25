@@ -2,7 +2,7 @@
 
 An AI agent repairs a messy, synthetic loan ledger while signed-in people watch. An Operator can pause it, correct it, or rewind the ledger to any earlier step.
 
-**Status:** milestones 1 and 2 are built: ledger, event log, corrections, rewind, sign-in, roles, and the agent with pause, resume and recovery. The agent has been tested with a scripted stand-in, not yet with a real model. Live rooms and the screen are still design. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D42).
+**Status:** milestones 1 to 3 are built: ledger, event log, corrections, rewind, sign-in, roles, the agent, live rooms and the screen. The recorded first screen and the launch are still design. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D52).
 
 ## The one idea to remember
 
@@ -45,10 +45,12 @@ One Python process, one database. Every ledger write, by the agent or a person, 
 | Part | What it does |
 | --- | --- |
 | Ledger grid | 2,000 loans, virtualised. Cells changed by the latest event are highlighted |
-| Timeline | One entry per tool call, correction, pause and rewind. Selecting one previews the ledger at that step |
+| Timeline | One entry per tool call, correction, pause and rewind, newest on top. Selecting one previews the ledger at that step |
 | Controls | Pause, Resume, Correct, Rewind to here. A Viewer sees the state, not the controls |
 | Presence | Who is in the room, and their role |
-| Source label | "Recorded run, captured on [date]" or "Live". Always visible |
+| Source label | "Recorded run, captured on [date]", or "Live" with the model's name. A scripted agent is labelled as one. Always visible |
+
+**Colour says who did it, and nothing else:** blue is the agent, orange a person, violet a rewind. The same colours are used in the timeline and in the changed cells.
 
 **No approval look.** The agent never asks for permission. There is no Approve button, no queue and no waiting list. People interrupt a running process.
 
@@ -181,11 +183,14 @@ One room per run. Commands go over REST, where they get status codes, typed erro
 
 **Joining and reconnecting are the same thing:**
 
-1. The browser opens the socket and sends `{type: "hello", token, after_seq}`. The token travels in a message because a browser cannot set headers on a WebSocket, and a token in the address ends up in logs. No valid hello within 5 seconds closes the socket.
-2. The server subscribes the client first and holds new events back, then sends everything after `after_seq` from the database, then releases the held events, skipping any already sent. Reading first and subscribing second would lose what happens in between.
-3. The browser ignores a `seq` it already has. A gap means it reconnects from its last good `seq`.
+1. The browser loads the snapshot and the history over REST, opens the socket and sends `{type: "hello", token, after_seq}`. The token travels in a message because a browser cannot set headers on a WebSocket, and a token in the address ends up in logs. No valid hello within 5 seconds closes the socket.
+2. The server lets the client join first, so new events collect in its inbox. Then it sends everything after `after_seq` from the database, then the inbox, skipping what was already sent. Reading first and joining second would lose what happens in between.
+3. Two writers can commit close together and be announced in the wrong order. The server notices the gap and reads the log again, which has the right order.
+4. The browser ignores a `seq` it already has. A gap means it reconnects from its last good `seq`.
 
 A client that reads too slowly is disconnected when its queue is full, and catches up the same way. Presence messages have no sequence number, because only the latest one matters.
+
+**Close codes.** `4401` (not signed in) and `4404` (no such run) mean: do not try again. After anything else the browser comes back, waiting longer each time, with some randomness so that a restarted server is not hit by everybody at once. A ping without an answer within 10 seconds counts as a lost connection.
 
 Render counts incoming WebSocket messages as activity, so a ping every 30 seconds keeps the server awake while a room is open. Hidden tabs stop pinging after 5 minutes, which saves the free hours RewindRoom shares with FaultNote.
 
@@ -249,7 +254,7 @@ A recorded run is never shown as live.
 
 ## The model
 
-Any server that speaks the OpenAI chat format, set by environment variables. The plan is `gemini-3.5-flash-lite`, which FaultNote already uses. Google lists it as free of charge on the free tier, may use the content to improve its products (acceptable for synthetic data), and does not guarantee the limits. **The real daily limit is shown only in your AI Studio account**, and it decides how many live runs a day are possible. A run should need about 20 to 25 model calls; that is an estimate until measured.
+Any server that speaks the OpenAI chat format, set by environment variables. The project uses `gemini-3.5-flash-lite`, like FaultNote, with brief thinking (`reasoning_effort: low`). Google lists it as free of charge on the free tier, may use the content to improve its products (acceptable for synthetic data), and does not guarantee the limits. **The real daily limit is shown only in your AI Studio account**, and it decides how many live runs a day are possible. The recorded run took 20 model calls and would cost 3.8 US cents at paid prices.
 
 The API also has its own daily limit on runs, and at most 3 run at the same time.
 
@@ -259,17 +264,19 @@ The API also has its own daily limit on runs, and at most 3 run at the same time
 | --- | --- |
 | pytest, no database | Tools, seed, model client, scoring |
 | pytest with Postgres | The agent with a stand-in model and real checkpoints, write path, rewind hashes, conflicts, every role on every command, simultaneous writers, reconnect without loss or duplicates |
-| Vitest | `applyEvent`, grid, timeline, error handling |
-| Playwright | Real API, real Postgres, scripted model. **One test drives an Operator in Chromium and a Viewer in Firefox** through run, pause, correct, resume and rewind |
+| Vitest | `applyEvent` against the shared history, reconnecting, grid, forms after a conflict, error handling |
+| Playwright | Real API, real Postgres, scripted model. A cut connection that catches up. axe finds no accessibility problems on the pages it checks. **One test drives an Operator in Chromium and a Viewer in Firefox** through run, pause, correct, resume and rewind |
 | Eval gate | The agent on the seeded ledger |
 
-**The eval.** The seed plants a known number of errors and of correct-but-odd decoys. The score is: errors fixed, wrong edits, steps used. A real model is run by hand and its answers are recorded, keyed by a hash of the full request. CI replays them without a key and fails if the score drops. A changed prompt has no recordings, so it must be measured again. **Until the first recording exists, CI skips this step and shows a warning.** What CI always checks is a complete run with a scripted stand-in, and that a careless one is noticed. **The limit:** this catches changes in our prompt, tools and code. It does not notice the provider changing its model.
+**The eval.** The seed plants a known number of errors and of correct-but-odd decoys. The score is: errors fixed, wrong edits, steps used. A real model is run by hand and its answers are recorded, keyed by a hash of the full request. CI replays them without a key and fails if the score drops. A changed prompt has no recordings, so it must be measured again. CI also checks a complete run with a scripted stand-in, and that a careless one is noticed. **The limit:** this catches changes in our prompt, tools and code. It does not notice the provider changing its model.
 
 ## Numbers to publish
 
 Each comes from a script in this repo, with its date and machine.
 
 **Measured:** 100 of 100 random histories on 2,000 loans gave back the exact ledger after every rewind (25 December 2026, `make measure-rewind`, [result](measurements/rewind.json)).
+
+**Agent, 25 December 2026, `gemini-3.5-flash-lite`:** 12 of 12 planted errors fixed and no wrong edits on the demo ledger, one run ([result](../api/evals/results/gate.json)). Two practice ledgers gave the same. Three runs are too few for a rate.
 
 | Still to measure | How |
 | --- | --- |
@@ -303,8 +310,8 @@ Each comes from a script in this repo, with its date and machine.
 Each ends with green CI and its docs: study guide, interview prep, decisions.
 
 1. **Ledger (built).** Schema, seed, event log, corrections, rewind with conflicts, sign-in, roles, API tests. No agent, no screen. The hardest part comes first, where it is cheapest to test.
-2. **Agent (built, first real-model score missing).** Graph, four tools, pause, resume, recovery, eval and gate.
-3. **Room.** WebSocket, grid, timeline, presence, controls, two-browser test.
+2. **Agent (built).** Graph, four tools, pause, resume, recovery, eval and gate.
+3. **Room (built).** WebSocket, grid, timeline, presence, controls, two-browser test.
 4. **First screen and launch.** Recorded run, wake-up, quota fallback, measurements, README, deploy (only on your yes).
 
 Version 2, after launch: MCP server, then Langfuse tracing.

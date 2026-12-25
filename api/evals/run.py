@@ -2,6 +2,7 @@
 
 record    one run with the real model from .env, saves its answers and its score
 measure   many runs with the real model, for the numbers in the README
+try       one run on another ledger, for work on the prompt and the tools. Saves nothing
 gate      replays the saved answers and fails when the score got worse. No key needed. CI runs this
 """
 
@@ -14,6 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from evals.own_database import with_own_database
 from evals.recorder import RecordedModel
 from evals.scoring import Score, score
 from rewindroom.agent.llm import ChatModel, Message, OpenAICompatibleModel, Reply
@@ -28,6 +30,7 @@ from rewindroom.seed import make_seed
 HERE = Path(__file__).parent
 RECORDINGS = HERE / "recordings"
 SAVED = HERE / "results" / "gate.json"
+DEMO_SEED = 7  # the ledger of the live demo. Prompts and tools are tried on other ledgers
 
 
 class UnfinishedError(Exception):
@@ -58,9 +61,9 @@ class Result:
     finished: str
 
 
-async def examine(settings: Settings, model: ChatModel) -> Result:
+async def examine(settings: Settings, model: ChatModel, seed_number: int = DEMO_SEED) -> Result:
     """One complete run on a fresh ledger, through the same runner the API uses."""
-    seed = make_seed()
+    seed = make_seed(seed_number)
     counting = CountingModel(model)
     url = settings.database_url.get_secret_value()
     async with open_pool(url) as pool, open_checkpointer(url) as checkpointer:
@@ -109,6 +112,7 @@ def _report(settings: Settings, model: str, results: list[Result]) -> dict[str, 
     cost = (tokens_in * (price_in or 0) + tokens_out * (price_out or 0)) / 1_000_000 / len(results) if known else None
     return {
         "model": model,
+        "extra_settings": settings.llm_extra_body,
         "measured_on": f"{datetime.now().astimezone():%Y-%m-%d}",
         "usd_per_run_at_paid_prices": round(cost, 4) if cost is not None else None,
         "runs": [asdict(result) for result in results],
@@ -123,10 +127,11 @@ def _save(file: Path, data: dict[str, Any]) -> None:
 
 async def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("part", choices=("record", "measure", "gate"))
+    parser.add_argument("part", choices=("record", "measure", "try", "gate"))
     parser.add_argument("--runs", type=int, default=20, help="for measure")
+    parser.add_argument("--seed", type=int, default=101, help="for try: which ledger")
     args = parser.parse_args()
-    settings = Settings()
+    settings = with_own_database(Settings(), "eval")
 
     if args.part == "gate":
         if not SAVED.exists():
@@ -143,7 +148,11 @@ async def main() -> None:
         sys.exit("Set REWINDROOM_LLM_BASE_URL, REWINDROOM_LLM_API_KEY and REWINDROOM_LLM_MODEL in .env first.")
     model = OpenAICompatibleModel(settings)
     try:
-        if args.part == "record":
+        if args.part == "try":
+            if args.seed == DEMO_SEED:
+                sys.exit("This ledger is the exam. Choose another seed to practise.")
+            print(json.dumps(_report(settings, model.name, [await examine(settings, model, args.seed)]), indent=2))
+        elif args.part == "record":
             result = await examine(settings, RecordedModel(model.name, _recording(model.name), model))
             _save(SAVED, _report(settings, model.name, [result]))
         else:

@@ -45,6 +45,7 @@ class Runner:
         max_steps: int = 60,
     ) -> None:
         self._ledger = ledger
+        self._model_name = model.name if model else "none"
         self._checkpointer = checkpointer
         self._max_active = max_active
         self._graph = build_graph(ledger, model, checkpointer, max_steps) if model else None
@@ -55,7 +56,7 @@ class Runner:
         self._check_can_start()
         for old in await self._ledger.delete_old_runs():
             await self._checkpointer.adelete_thread(str(old))
-        run_id = await self._ledger.create_run(user, loans)
+        run_id = await self._ledger.create_run(user, loans, self._model_name)
         self._launch(run_id)
         return run_id
 

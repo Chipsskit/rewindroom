@@ -175,6 +175,7 @@ class RunView(BaseModel):
     status: RunStatus
     pause_requested: bool = Field(description="Someone pressed Pause and the current step is still finishing.")
     head_seq: int
+    model: str = Field(description="What decides the agent's steps. The screen shows it.")
     created_at: datetime
     rows: list[LedgerRow]
 

@@ -1,1 +1,63 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-mono/wght.css';
+
+/*
+ * Colour says who did something, and nothing else: blue is the agent, orange a person, violet a rewind.
+ * Atkinson Hyperlegible keeps 0 and O, 1 and l apart, which matters in a ledger.
+ */
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+  --color-desk: #e6ebee;
+  --color-sheet: #fbfcfc;
+  --color-ink: #14212c;
+  --color-soft: #4d5d6a;
+  --color-rule: #cfd8de;
+  --color-deck: #17262f;
+  --color-deck-soft: #a9bac5;
+  --color-agent: #0b5cad;
+  --color-agent-wash: #d5e8fb;
+  --color-person: #9a4100;
+  --color-person-wash: #ffe2c2;
+  --color-rewind: #6430ad;
+  --color-rewind-wash: #e8ddfb;
+  --color-stop: #a8201a;
+  --color-stop-wash: #fbe3e1;
+}
+
+@layer base {
+  body {
+    background: var(--color-desk);
+    color: var(--color-ink);
+  }
+  button:not(:disabled),
+  select,
+  label:has(input) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-agent);
+    outline-offset: 2px;
+  }
+  .on-deck :focus-visible {
+    outline-color: white;
+  }
+}
+
+@utility figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A changed cell lights up and then keeps its wash until the next change. */
+@keyframes land {
+  from {
+    box-shadow: inset 0 0 0 3px currentColor;
+  }
+}
+@utility landing {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: land 1.4s ease-out;
+  }
+}

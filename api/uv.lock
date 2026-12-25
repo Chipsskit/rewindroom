@@ -925,7 +925,7 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.16" },
     { name = "pyjwt", specifier = ">=2.15" },
     { name = "uvicorn", specifier = ">=0.58" },
-    { name = "websockets", specifier = ">=17" },
+    { name = "websockets", specifier = ">=15" },
 ]
 
 [package.metadata.requires-dev]

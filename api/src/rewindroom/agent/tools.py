@@ -74,6 +74,11 @@ def _find_suspects(call: FindSuspects, rows: Rows) -> Outcome:
             groups[loan.borrower, loan.principal_minor, loan.disbursed_on].append(loan)
         found = [loan for group in groups.values() if len(group) > 1 for loan in group]
     shown = [_for_model(rows[loan.loan_id]) for loan in found[:MAX_SUSPECTS]]
+    if call.check == "negative_balance":
+        # Models are bad at sums and code is not. Whether to change anything is still the model's decision.
+        for loan, evidence in zip(found, shown, strict=False):
+            due = loan.principal_minor + loan.charges_minor - loan.repaid_minor
+            evidence["principal_plus_charges_minus_repaid"] = due
     return Outcome(_text({"check": call.check, "found": len(found), "suspects": shown}))
 
 
@@ -86,8 +91,12 @@ def _correct_field(call: CorrectField, rows: Rows) -> Outcome:
     patch = LoanPatch.model_validate({call.field: call.value})
     if patch.apply(row.loan) == row.loan:
         return Outcome(f"Nothing to do: {call.field} of {call.loan_id} already is {call.value}.")
+    # The whole row comes back, so the model can check its work and still has both dates after changing one.
+    now = _text(_for_model(row.model_copy(update={"loan": patch.apply(row.loan)})))
+    before = getattr(row.loan, call.field)
     return Outcome(
-        f"Done. {call.field} of {call.loan_id} is now {call.value}.", (AgentWrite(call.loan_id, row.version, patch),)
+        f"Done. {call.field} was {before} and is now {call.value}. The loan now: {now}",
+        (AgentWrite(call.loan_id, row.version, patch),),
     )
 
 

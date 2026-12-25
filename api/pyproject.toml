@@ -6,7 +6,7 @@ requires-python = ">=3.13,<3.14"
 dependencies = [
   "fastapi==0.168.4", # still 0.x, so a new version is a decision (docs/decisions.md, D24)
   "uvicorn>=0.58",
-  "websockets>=17",
+  "websockets>=15",
   "argon2-cffi>=25.1",
   "httpx>=0.28",
   "pyjwt>=2.15",

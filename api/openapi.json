@@ -856,6 +856,46 @@
       }
     }
   },
+  "webhooks": {
+    "roomMessage": {
+      "get": {
+        "summary": "Room Message",
+        "description": "What the server sends on `/v1/runs/{run_id}/ws`.",
+        "operationId": "roomMessage",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/EventMessage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PresenceMessage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Pong"
+                    }
+                  ],
+                  "title": "Response Roommessage",
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "event": "#/components/schemas/EventMessage",
+                      "presence": "#/components/schemas/PresenceMessage",
+                      "pong": "#/components/schemas/Pong"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
   "components": {
     "schemas": {
       "Actor": {
@@ -958,6 +998,63 @@
           "patch"
         ],
         "title": "CorrectionRequest"
+      },
+      "EventMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "event",
+            "title": "Type",
+            "default": "event"
+          },
+          "event": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RunStarted"
+              },
+              {
+                "$ref": "#/components/schemas/StepFinished"
+              },
+              {
+                "$ref": "#/components/schemas/Corrected"
+              },
+              {
+                "$ref": "#/components/schemas/Rewound"
+              },
+              {
+                "$ref": "#/components/schemas/PauseRequested"
+              },
+              {
+                "$ref": "#/components/schemas/Paused"
+              },
+              {
+                "$ref": "#/components/schemas/Resumed"
+              },
+              {
+                "$ref": "#/components/schemas/RunFinished"
+              }
+            ],
+            "title": "Event",
+            "discriminator": {
+              "propertyName": "type",
+              "mapping": {
+                "corrected": "#/components/schemas/Corrected",
+                "pause_requested": "#/components/schemas/PauseRequested",
+                "paused": "#/components/schemas/Paused",
+                "resumed": "#/components/schemas/Resumed",
+                "rewound": "#/components/schemas/Rewound",
+                "run_finished": "#/components/schemas/RunFinished",
+                "run_started": "#/components/schemas/RunStarted",
+                "step_finished": "#/components/schemas/StepFinished"
+              }
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "event"
+        ],
+        "title": "EventMessage"
       },
       "FieldProblem": {
         "properties": {
@@ -1429,6 +1526,41 @@
           "next_step"
         ],
         "title": "Paused"
+      },
+      "Pong": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "pong",
+            "title": "Type",
+            "default": "pong"
+          }
+        },
+        "type": "object",
+        "title": "Pong"
+      },
+      "PresenceMessage": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "presence",
+            "title": "Type",
+            "default": "presence"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "type": "array",
+            "title": "People"
+          }
+        },
+        "type": "object",
+        "required": [
+          "people"
+        ],
+        "title": "PresenceMessage",
+        "description": "Everybody in the room. It has no number, because only the newest one matters."
       },
       "QuotaExhausted": {
         "properties": {
@@ -1919,6 +2051,11 @@
             "type": "integer",
             "title": "Head Seq"
           },
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "What decides the agent's steps. The screen shows it."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -1938,6 +2075,7 @@
           "status",
           "pause_requested",
           "head_seq",
+          "model",
           "created_at",
           "rows"
         ],

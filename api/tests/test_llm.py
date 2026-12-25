@@ -52,6 +52,12 @@ async def test_a_limit_per_minute_is_waited_out(waits: list[float]) -> None:
     assert waits == [17.0]
 
 
+async def test_hidden_thinking_is_counted() -> None:
+    usage = {"prompt_tokens": 14, "completion_tokens": 1, "total_tokens": 317}
+    client, _ = model((200, {**GOOD, "usage": usage}))
+    assert (await client.complete([], [])).output_tokens == 303
+
+
 async def test_a_wrong_key_is_not_tried_again(waits: list[float]) -> None:
     client, requests = model((401, {}))
     with pytest.raises(ModelError):

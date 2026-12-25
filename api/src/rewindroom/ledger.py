@@ -5,7 +5,8 @@ Each write is one transaction: lock the run, check the rules, change the rows, a
 
 import hashlib
 import json
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Literal
@@ -50,6 +51,9 @@ KEEP_RUNS_FOR = timedelta(hours=24)
 _EVENTS = "SELECT e.*, u.name AS actor_name FROM events e LEFT JOIN users u ON u.id = e.actor_id "
 
 
+Publish = Callable[[UUID, Event], None]
+
+
 class PersonEditedError(Exception):
     """The agent tried to change a row that holds a person's edit."""
 
@@ -72,9 +76,20 @@ class AgentWrite:
 
 
 class Ledger:
-    def __init__(self, pool: Pool, runs_per_day: int = 100) -> None:
+    def __init__(self, pool: Pool, runs_per_day: int = 100, publish: Publish = lambda run_id, event: None) -> None:
         self._pool = pool
         self._runs_per_day = runs_per_day
+        self._publish = publish
+
+    @asynccontextmanager
+    async def _writing(self, run_id: UUID) -> AsyncIterator[tuple[Conn, dict[str, Any]]]:
+        """One transaction that holds the run's lock. New events are announced only after the commit."""
+        async with self._pool.connection() as conn:
+            run = await _lock(conn, run_id)
+            yield conn, run
+            events = await _events_after(conn, run_id, run["head_seq"])
+        for event in events:
+            self._publish(run_id, event)
 
     # --- Reading -------------------------------------------------------------------------------
 
@@ -131,7 +146,7 @@ class Ledger:
             cursor = await conn.execute("DELETE FROM runs WHERE created_at < now() - %s RETURNING id", (KEEP_RUNS_FOR,))
             return [row["id"] for row in await cursor.fetchall()]
 
-    async def create_run(self, user: User, loans: Sequence[Loan]) -> UUID:
+    async def create_run(self, user: User, loans: Sequence[Loan], model: str) -> UUID:
         async with self._pool.connection() as conn:
             # Two people may start at the same moment. Counting has to wait for the other one's insert.
             await conn.execute("SELECT pg_advisory_xact_lock(hashtext('create_run'))")
@@ -140,7 +155,8 @@ class Ledger:
                 raise ProblemError(QuotaExhausted(message="All live runs for today are used. Try again tomorrow."))
             run = await (
                 await conn.execute(
-                    "INSERT INTO runs (created_by, status) VALUES (%s, 'running') RETURNING *", (user.id,)
+                    "INSERT INTO runs (created_by, status, model) VALUES (%s, 'running', %s) RETURNING *",
+                    (user.id, model),
                 )
             ).fetchone()
             assert run is not None
@@ -153,8 +169,7 @@ class Ledger:
 
     async def correct(self, run_id: UUID, user: User, request: CorrectionRequest) -> Event:
         """A person changes one loan. Allowed at any time, also while the agent works."""
-        async with self._pool.connection() as conn:
-            run = await _lock(conn, run_id)
+        async with self._writing(run_id) as (conn, run):
             row = await _row(conn, run_id, request.loan_id)
             await _check_version(conn, run_id, row, request.expected_version)
             loan = request.patch.apply(row.loan)
@@ -175,8 +190,7 @@ class Ledger:
         writes: Sequence[AgentWrite] = (),
     ) -> StepFinished:
         """The agent finished one tool call. Calling it again with the same `step_id` changes nothing."""
-        async with self._pool.connection() as conn:
-            run = await _lock(conn, run_id)
+        async with self._writing(run_id) as (conn, run):
             # This check comes first: a repeated step must succeed even if the run was paused since.
             if done := await _find_step(conn, run_id, step_id):
                 return done
@@ -198,8 +212,7 @@ class Ledger:
 
     async def request_pause(self, run_id: UUID, user: User) -> None:
         """Asks the agent to stop before its next tool call. Asking twice is the same as asking once."""
-        async with self._pool.connection() as conn:
-            run = await _lock(conn, run_id)
+        async with self._writing(run_id) as (conn, run):
             if run["status"] != "running":
                 raise ProblemError(RunNotRunning(status=run["status"]))
             if not run["pause_requested"]:
@@ -207,8 +220,7 @@ class Ledger:
                 await _append(conn, run, "pause_requested", {}, actor_id=user.id)
 
     async def resume(self, run_id: UUID, user: User) -> None:
-        async with self._pool.connection() as conn:
-            run = await _lock(conn, run_id)
+        async with self._writing(run_id) as (conn, run):
             if run["status"] != "paused":
                 message = "The run is not paused." if run["status"] == "running" else "The run is finished."
                 raise ProblemError(RunNotPaused(message=message, status=run["status"]))
@@ -216,16 +228,14 @@ class Ledger:
             await _append(conn, run, "resumed", {}, actor_id=user.id)
 
     async def mark_paused(self, run_id: UUID, reason: PauseReason, next_step: NextStep | None = None) -> None:
-        async with self._pool.connection() as conn:
-            run = await _lock(conn, run_id)
+        async with self._writing(run_id) as (conn, run):
             if run["status"] == "running":
                 await _set_status(conn, run_id, "paused")
                 payload = {"reason": reason, "next_step": next_step.model_dump(mode="json") if next_step else None}
                 await _append(conn, run, "paused", payload)
 
     async def mark_finished(self, run_id: UUID, reason: Literal["done", "step_limit"], summary: str) -> None:
-        async with self._pool.connection() as conn:
-            run = await _lock(conn, run_id)
+        async with self._writing(run_id) as (conn, run):
             if run["status"] == "running":
                 await _set_status(conn, run_id, "finished")
                 await _append(conn, run, "run_finished", {"reason": reason, "summary": summary})
@@ -240,8 +250,7 @@ class Ledger:
 
     async def rewind(self, run_id: UUID, user: User, request: RewindRequest) -> Rewound:
         """Puts the ledger back to the moment after event `to_seq`, as one new event."""
-        async with self._pool.connection() as conn:
-            run = await _lock(conn, run_id)
+        async with self._writing(run_id) as (conn, run):
             if run["status"] == "running":
                 raise ProblemError(RunNotPaused(status=run["status"]))
             if request.head_seq != run["head_seq"]:

@@ -1,14 +1,18 @@
 """The /v1 routes. They check who is asking and pass the work on. No SQL and no rules here."""
 
+import asyncio
+import logging
+from contextlib import suppress
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, Query, Request, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel, ValidationError
 
 from rewindroom.agent.runner import Runner
 from rewindroom.auth import Auth, Operator, SignedIn
 from rewindroom.ledger import Ledger
+from rewindroom.live import Hello, Hub, Member, Pong, TooSlowError, follow
 from rewindroom.models import CorrectionRequest, Event, RewindRequest, RunView, Session, SignIn, User
 from rewindroom.problems import (
     CannotStart,
@@ -17,6 +21,7 @@ from rewindroom.problems import (
     NotAllowed,
     NotFound,
     NotSignedIn,
+    ProblemError,
     RewindRefused,
     RunNotPaused,
     RunNotRunning,
@@ -32,6 +37,7 @@ _COMMAND: Responses = {**_RUN, 403: {"model": NotAllowed}}
 _NEEDS_MODEL: Responses = {429: {"model": CannotStart}, 503: {"model": ModelUnavailable}}
 
 router = APIRouter(prefix="/v1")
+log = logging.getLogger("rewindroom.rooms")
 
 
 def get_ledger(request: Request) -> Ledger:
@@ -127,3 +133,59 @@ async def correct(run_id: UUID, user: Operator, body: CorrectionRequest, ledger:
 )
 async def rewind(run_id: UUID, user: Operator, body: RewindRequest, ledger: LedgerDep) -> Event:
     return await ledger.rewind(run_id, user, body)
+
+
+# --- The live room -------------------------------------------------------------------------------
+
+HELLO_WITHIN_SECONDS = 5
+# The browser stops trying after the first two, and comes back after the others.
+NOT_SIGNED_IN, NO_SUCH_RUN, TRY_AGAIN, OUR_FAULT = 4401, 4404, 1013, 1011
+
+
+@router.websocket("/runs/{run_id}/ws")
+async def room(socket: WebSocket, run_id: UUID) -> None:
+    """Events and presence. Commands use the routes above, where they get status codes and typed errors."""
+    ledger: Ledger = socket.app.state.ledger
+    hub: Hub = socket.app.state.hub
+    auth: Auth = socket.app.state.auth
+    await socket.accept()
+    try:
+        async with asyncio.timeout(HELLO_WITHIN_SECONDS):
+            hello = Hello.model_validate_json(await socket.receive_text())
+        user = await auth.user_of(hello.token)
+    except (TimeoutError, ValidationError, KeyError, ProblemError):
+        await socket.close(NOT_SIGNED_IN)
+        return
+    except WebSocketDisconnect:
+        return
+
+    member = hub.join(run_id, user)
+    sender = asyncio.create_task(_send(socket, ledger, run_id, member, hello.after_seq))
+    try:
+        while True:
+            await socket.receive_text()  # only pings. They keep the free server awake while somebody watches
+            member.offer(Pong())
+    except (WebSocketDisconnect, KeyError):
+        pass
+    finally:
+        hub.leave(run_id, member)
+        sender.cancel()
+        with suppress(asyncio.CancelledError):
+            await sender
+
+
+async def _send(socket: WebSocket, ledger: Ledger, run_id: UUID, member: Member, after: int) -> None:
+    try:
+        async for message in follow(ledger, run_id, member, after):
+            await socket.send_text(message.model_dump_json())
+    except WebSocketDisconnect:
+        return
+    except TooSlowError:
+        code = TRY_AGAIN
+    except ProblemError:
+        code = NO_SUCH_RUN
+    except Exception:
+        log.exception("The room of run %s broke for one person", run_id)
+        code = OUR_FAULT
+    with suppress(RuntimeError, WebSocketDisconnect):  # the browser may have left already
+        await socket.close(code)

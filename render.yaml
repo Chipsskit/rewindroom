@@ -14,4 +14,5 @@ services:
       - { key: REWINDROOM_LLM_BASE_URL, sync: false }
       - { key: REWINDROOM_LLM_API_KEY, sync: false }
       - { key: REWINDROOM_LLM_MODEL, sync: false }
+      - { key: REWINDROOM_LLM_EXTRA_BODY, sync: false }
       - { key: REWINDROOM_TOKEN_SECRET, generateValue: true }

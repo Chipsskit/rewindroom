@@ -106,4 +106,26 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 
 **D41. Tests and the eval use a stand-in: written rules that answer in the model's format.** It makes the agent testable for free and in seconds. *Cost:* it proves that our code works, and says nothing about how well an AI does. Its score is never published.
 
-**D42. The eval gate is skipped, with a warning, until a real model has been recorded once.** *Rejected:* recording the stand-in to have a green gate, which would look like a measured AI. *Rejected:* a gate that fails until then, which would teach everybody to ignore a red build.
+**D42. The eval gate is skipped, with a warning, until a real model has been recorded once.** *Ended on 25 December 2026:* a real run is recorded and the gate always runs. *Rejected:* recording the stand-in to have a green gate, which would look like a measured AI. *Rejected:* a gate that fails until then, which would teach everybody to ignore a red build.
+
+## Milestone 3
+
+**D43. The first real score was bad, and it changed the agent.** On 25 December 2026, `gemini-3.5-flash-lite` fixed 4 of 12 errors and made 3 wrong edits. It stopped after the first mistake of a list, skipped sums, and mixed up the days when it swapped dates. Three changes: the prompt says to finish each list, the tool does the sum, and a correction answers with the whole row. Brief thinking was switched on. The changes were tried on another ledger (seed 101), then checked on seed 102 and on the demo ledger: 12 of 12 and no wrong edits on each. *Limits:* one run each, and the first failure was seen on the demo ledger, so that one is not a perfectly blind test. The four changes were made together, so nobody knows how much each one helped.
+
+**D44. Code does the sums, the model decides.** `find_suspects` gives the sum next to the balance. *Cost:* balance errors became easy, so the eval says less about them.
+
+**D45. Hidden thinking counts as output.** Gemini leaves it out of `completion_tokens`, but it is in the total and is paid for. Without this, the cost per run was reported too low.
+
+**D46. Evals, demos and browser tests each use their own database.** A starting API pauses every run it finds (D14). It did that to an eval that shared its database. *Rejected:* a lock or a heartbeat, which only matters with several servers.
+
+**D47. The server repairs the order for each reader.** It does not promise the order of announcements, only of the log. *Cost:* a small read when two writers are close together. *Rejected:* announcing while the lock is held, where one slow step would block every writer.
+
+**D48. A slow browser is dropped, not waited for.** It comes back and catches up from the log. *Cost:* a short "Reconnecting" for that person.
+
+**D49. The WebSocket messages are described as a webhook in the OpenAPI file.** OpenAPI cannot describe WebSockets. This way the browser's types are still generated. *Cost:* the word "webhook" is not quite true, and a comment says so.
+
+**D50. No router.** The page has one parameter, `?run=`. *Cost:* a second kind of page would need one.
+
+**D51. Nothing is chosen in advance in the conflict dialog.** Either choice loses something, so a person has to pick. *Cost:* one more click for each loan.
+
+**D52. The run stores the name of its model, and the screen shows it.** `make demo` works without a key, and a scripted agent must never look like an AI.

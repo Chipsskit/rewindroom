@@ -110,9 +110,10 @@ def _to_reply(response: httpx.Response) -> Reply:
             )
             for index, call in enumerate(message.get("tool_calls") or [])
         ]
-        return Reply(
-            message.get("content") or "", calls, usage.get("prompt_tokens") or 0, usage.get("completion_tokens") or 0
-        )
+        asked = usage.get("prompt_tokens") or 0
+        # Gemini leaves its thinking out of `completion_tokens`, but it is paid for. The total has it.
+        answered = max(usage.get("completion_tokens") or 0, (usage.get("total_tokens") or 0) - asked)
+        return Reply(message.get("content") or "", calls, asked, answered)
     except (ValueError, KeyError, IndexError, TypeError) as error:
         raise ModelError("The model server sent an answer that cannot be read") from error
 

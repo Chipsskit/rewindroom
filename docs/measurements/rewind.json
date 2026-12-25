@@ -6,5 +6,5 @@
   "actions_per_trial": 15,
   "measured_on": "2026-12-25",
   "machine": "Darwin arm64, Postgres in Docker",
-  "seconds": 56
+  "seconds": 53
 }

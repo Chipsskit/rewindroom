@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db api web types check check-api check-web e2e measure-rewind eval-record eval-measure eval-gate
+.PHONY: help setup db api web types check check-api check-web e2e demo shared-history measure-rewind eval-record eval-measure eval-gate
 
 help:      ## Show the commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 18
@@ -15,6 +15,9 @@ db:        ## Start Postgres in Docker
 
 api:       ## Start the API on http://localhost:8100
 	cd api && uv run uvicorn --factory rewindroom.app:create_app --reload --port 8100
+
+demo: db   ## Like `make api`, with a scripted stand-in instead of an AI. No key needed
+	cd api && uv run uvicorn --factory evals.demo_app:create_demo_app --port 8100
 
 web:       ## Start the web page on http://localhost:5173
 	cd web && npm run dev
@@ -34,6 +37,9 @@ check:     ## Format, lint, types, tests and build, API and web at the same time
 
 measure-rewind: db ## Rewind 100 random histories and compare the ledgers
 	cd api && uv run python -m scripts.measure_rewind postgresql://rewindroom:rewindroom@localhost:5433/rewindroom_test
+
+shared-history: db ## Write the history that the Python and the TypeScript tests both replay
+	cd api && uv run python -m tests.shared_history
 
 eval-record: db ## Run the agent once with the model from .env, save its answers and score
 	cd api && uv run python -m evals.run record

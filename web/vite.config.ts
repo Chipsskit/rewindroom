@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import vercel from './vercel.json' with { type: 'json' }
 
-const api = 'http://127.0.0.1:8100'
+const api = `http://127.0.0.1:${process.env.API_PORT ?? 8100}`
 const proxy = { '/healthz': api, '/v1': { target: api, ws: true } }
 
 // `vite preview` sends production's security headers, so the browser tests fail if the

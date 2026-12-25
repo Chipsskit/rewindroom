@@ -5,10 +5,11 @@ Without a database they are skipped on your machine, and fail in CI. They empty 
 
 import os
 from collections.abc import AsyncIterator, Iterator
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urlsplit
 
 import psycopg
 import pytest
+from evals.own_database import create_if_missing
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
@@ -24,20 +25,12 @@ TEST_DATABASE = os.environ.get(
 )
 
 
-def _create_if_missing(url: str) -> None:
-    parts = urlsplit(url)
-    name = parts.path.removeprefix("/")
-    with psycopg.connect(urlunsplit(parts._replace(path="/postgres")), autocommit=True, connect_timeout=3) as conn:
-        if not conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,)).fetchone():
-            conn.execute(psycopg.sql.SQL("CREATE DATABASE {}").format(psycopg.sql.Identifier(name)))
-
-
 @pytest.fixture(scope="session")
 def database() -> str:
     if not urlsplit(TEST_DATABASE).path.endswith("_test"):
         pytest.exit("These tests empty their database, so its name has to end in _test.")
     try:
-        _create_if_missing(TEST_DATABASE)
+        create_if_missing(TEST_DATABASE)
     except psycopg.OperationalError as error:
         if os.environ.get("CI"):
             raise

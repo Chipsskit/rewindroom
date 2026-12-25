@@ -1,0 +1,2381 @@
+{
+ "about": "Made by `make shared-history`. Synthetic data.",
+ "start": [
+  {
+   "loan": {
+    "loan_id": "LN-0001",
+    "borrower": "Asha Chandra",
+    "branch": "Pune",
+    "currency": "INR",
+    "principal_minor": 490000000,
+    "charges_minor": 29400000,
+    "repaid_minor": 259700000,
+    "outstanding_minor": 259700000,
+    "disbursed_on": "2025-08-28",
+    "matures_on": "2032-08-26",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10001. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0002",
+    "borrower": "Pooja Fernandes",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 53000000,
+    "charges_minor": 4770000,
+    "repaid_minor": 42749800,
+    "outstanding_minor": 15020200,
+    "disbursed_on": "2022-05-01",
+    "matures_on": "2023-05-01",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10002. Sanctioned in SGD."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0003",
+    "borrower": "Bhavna Kulkarni",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 227000000,
+    "charges_minor": 22700000,
+    "repaid_minor": 19976000,
+    "outstanding_minor": 229724000,
+    "disbursed_on": "2023-05-10",
+    "matures_on": "2027-05-09",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10003. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0004",
+    "borrower": "Bhavna Kulkarni",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 227000000,
+    "charges_minor": 22700000,
+    "repaid_minor": 19976000,
+    "outstanding_minor": 229724000,
+    "disbursed_on": "2023-05-10",
+    "matures_on": "2027-05-09",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10003. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0005",
+    "borrower": "Gauri Bose",
+    "branch": "Bengaluru",
+    "currency": "USD",
+    "principal_minor": 300000000,
+    "charges_minor": 39000000,
+    "repaid_minor": 169500000,
+    "outstanding_minor": 169500000,
+    "disbursed_on": "2022-04-14",
+    "matures_on": "2027-04-13",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10005. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0006",
+    "borrower": "Chetan Menon",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 153000000,
+    "charges_minor": 15300000,
+    "repaid_minor": 30294000,
+    "outstanding_minor": 138006000,
+    "disbursed_on": "2025-01-14",
+    "matures_on": "2028-01-14",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10006. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0007",
+    "borrower": "Ritu Menon",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 422500000,
+    "charges_minor": 59150000,
+    "repaid_minor": 110779500,
+    "outstanding_minor": -370870500,
+    "disbursed_on": "2022-08-02",
+    "matures_on": "2028-07-31",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10007. Sanctioned in SGD."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0008",
+    "borrower": "Ritu Bose",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 195500000,
+    "charges_minor": 9775000,
+    "repaid_minor": 143692500,
+    "outstanding_minor": 61582500,
+    "disbursed_on": "2022-05-11",
+    "matures_on": "2027-05-10",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10008. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0009",
+    "borrower": "Zoya Hegde",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 259000000,
+    "charges_minor": 36260000,
+    "repaid_minor": 200776800,
+    "outstanding_minor": -94483200,
+    "disbursed_on": "2024-05-27",
+    "matures_on": "2028-05-26",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10009. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0010",
+    "borrower": "Gauri Rao",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 477500000,
+    "charges_minor": 52525000,
+    "repaid_minor": 243811500,
+    "outstanding_minor": 286213500,
+    "disbursed_on": "2023-09-08",
+    "matures_on": "2025-09-07",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10010. Sanctioned in SGD."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0011",
+    "borrower": "Ishita Kulkarni",
+    "branch": "Paris",
+    "currency": "EUR",
+    "principal_minor": 404000000,
+    "charges_minor": 28280000,
+    "repaid_minor": 43228000,
+    "outstanding_minor": 389052000,
+    "disbursed_on": "2025-03-24",
+    "matures_on": "2029-03-23",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10011. Sanctioned in EUR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0012",
+    "borrower": "Bhavna Chandra",
+    "branch": "Pune",
+    "currency": "INR",
+    "principal_minor": 378000000,
+    "charges_minor": 41580000,
+    "repaid_minor": 151048800,
+    "outstanding_minor": 268531200,
+    "disbursed_on": "2025-06-03",
+    "matures_on": "2030-06-02",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10012. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0013",
+    "borrower": "Meera Bose",
+    "branch": "Hyderabad",
+    "currency": "USD",
+    "principal_minor": 89000000,
+    "charges_minor": 8010000,
+    "repaid_minor": 18431900,
+    "outstanding_minor": 78578100,
+    "disbursed_on": "2024-09-30",
+    "matures_on": "2030-09-29",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10013. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0014",
+    "borrower": "Jatin Patel",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 396000000,
+    "charges_minor": 47520000,
+    "repaid_minor": 323769600,
+    "outstanding_minor": 119750400,
+    "disbursed_on": "2023-10-07",
+    "matures_on": "2026-10-06",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10014. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0015",
+    "borrower": "Bhavna Gupta",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 259000000,
+    "charges_minor": 33670000,
+    "repaid_minor": 169748600,
+    "outstanding_minor": 122921400,
+    "disbursed_on": "2022-05-23",
+    "matures_on": "2022-06-06",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10015. Sanctioned in SGD. Bridge loan for 14 days."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0016",
+    "borrower": "Tanvi Menon",
+    "branch": "Paris",
+    "currency": "EUR",
+    "principal_minor": 345000000,
+    "charges_minor": 17250000,
+    "repaid_minor": 25357500,
+    "outstanding_minor": 336892500,
+    "disbursed_on": "2023-09-29",
+    "matures_on": "2029-09-27",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10016. Sanctioned in EUR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0017",
+    "borrower": "Aarav Joshi",
+    "branch": "Hyderabad",
+    "currency": "INR",
+    "principal_minor": 150500000,
+    "charges_minor": 15050000,
+    "repaid_minor": 140717500,
+    "outstanding_minor": 24832500,
+    "disbursed_on": "2026-12-13",
+    "matures_on": "2023-12-14",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10017. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0018",
+    "borrower": "Farhan Rao",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 317500000,
+    "charges_minor": 15875000,
+    "repaid_minor": 210026250,
+    "outstanding_minor": 123348750,
+    "disbursed_on": "2022-05-03",
+    "matures_on": "2025-05-02",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10018. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0019",
+    "borrower": "Ojas Chandra",
+    "branch": "Mumbai",
+    "currency": "USD",
+    "principal_minor": 383000000,
+    "charges_minor": 26810000,
+    "repaid_minor": 204905000,
+    "outstanding_minor": 204905000,
+    "disbursed_on": "2024-03-13",
+    "matures_on": "2026-03-13",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10019. Sanctioned in USD, foreign currency loan."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0020",
+    "borrower": "Meera Shetty",
+    "branch": "Hyderabad",
+    "currency": "INR",
+    "principal_minor": 210500000,
+    "charges_minor": 25260000,
+    "repaid_minor": 82516000,
+    "outstanding_minor": 153244000,
+    "disbursed_on": "2022-10-10",
+    "matures_on": "2027-10-09",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10020. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0021",
+    "borrower": "Laksh Fernandes",
+    "branch": "Pune",
+    "currency": "INR",
+    "principal_minor": 366500000,
+    "charges_minor": 36650000,
+    "repaid_minor": 181417500,
+    "outstanding_minor": 221732500,
+    "disbursed_on": "2025-11-01",
+    "matures_on": "2027-11-01",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10021. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0022",
+    "borrower": "Gauri Bose",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 95000000,
+    "charges_minor": 5700000,
+    "repaid_minor": 29203000,
+    "outstanding_minor": 71497000,
+    "disbursed_on": "2025-09-12",
+    "matures_on": "2029-09-11",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10022. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0023",
+    "borrower": "Deepa Iyer",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 98000000,
+    "charges_minor": 7840000,
+    "repaid_minor": 106090000,
+    "outstanding_minor": -250000,
+    "disbursed_on": "2022-01-11",
+    "matures_on": "2027-01-10",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10023. Sanctioned in SGD. Borrower overpaid, refund due."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0024",
+    "borrower": "Varun Shetty",
+    "branch": "Pune",
+    "currency": "INR",
+    "principal_minor": 317000000,
+    "charges_minor": 41210000,
+    "repaid_minor": 143284000,
+    "outstanding_minor": 214926000,
+    "disbursed_on": "2022-09-17",
+    "matures_on": "2027-09-16",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10024. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0025",
+    "borrower": "Naveen Varma",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 340000000,
+    "charges_minor": 47600000,
+    "repaid_minor": 364344000,
+    "outstanding_minor": 23256000,
+    "disbursed_on": "2022-04-23",
+    "matures_on": "2029-04-21",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10025. Sanctioned in SGD."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0026",
+    "borrower": "Laksh Iyer",
+    "branch": "Paris",
+    "currency": "EUR",
+    "principal_minor": 413500000,
+    "charges_minor": 49620000,
+    "repaid_minor": 231560000,
+    "outstanding_minor": 231560000,
+    "disbursed_on": "2024-03-28",
+    "matures_on": "2025-03-28",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10026. Sanctioned in EUR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0027",
+    "borrower": "Bhavna Fernandes",
+    "branch": "Hyderabad",
+    "currency": "INR",
+    "principal_minor": 329500000,
+    "charges_minor": 32950000,
+    "repaid_minor": 25371500,
+    "outstanding_minor": 337078500,
+    "disbursed_on": "2023-01-28",
+    "matures_on": "2027-01-27",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10027. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0028",
+    "borrower": "Chetan Bose",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 61000000,
+    "charges_minor": 5490000,
+    "repaid_minor": 50532400,
+    "outstanding_minor": 15957600,
+    "disbursed_on": "2022-04-20",
+    "matures_on": "2027-04-19",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10028. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0029",
+    "borrower": "Aarav Chandra",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 279500000,
+    "charges_minor": 13975000,
+    "repaid_minor": 134998500,
+    "outstanding_minor": 158476500,
+    "disbursed_on": "2025-06-12",
+    "matures_on": "2025-06-26",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10029. Sanctioned in INR. Bridge loan for 14 days."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0030",
+    "borrower": "Harish Hegde",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 319000000,
+    "charges_minor": 31900000,
+    "repaid_minor": 66671000,
+    "outstanding_minor": 284229000,
+    "disbursed_on": "2025-07-25",
+    "matures_on": "2030-07-24",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10030. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0031",
+    "borrower": "Naveen Joshi",
+    "branch": "Pune",
+    "currency": "INR",
+    "principal_minor": 247500000,
+    "charges_minor": 12375000,
+    "repaid_minor": 36382500,
+    "outstanding_minor": 223492500,
+    "disbursed_on": "2024-09-28",
+    "matures_on": "2028-09-27",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10031. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0032",
+    "borrower": "Naveen Joshi",
+    "branch": "Pune",
+    "currency": "INR",
+    "principal_minor": 247500000,
+    "charges_minor": 12375000,
+    "repaid_minor": 36382500,
+    "outstanding_minor": 223492500,
+    "disbursed_on": "2024-09-28",
+    "matures_on": "2028-09-27",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10032. Sanctioned in INR. Second loan on the same day."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0033",
+    "borrower": "Pooja Hegde",
+    "branch": "Paris",
+    "currency": "EUR",
+    "principal_minor": 87500000,
+    "charges_minor": 10500000,
+    "repaid_minor": 1960000,
+    "outstanding_minor": 96040000,
+    "disbursed_on": "2023-02-27",
+    "matures_on": "2025-02-26",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10033. Sanctioned in EUR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0034",
+    "borrower": "Tanvi Shetty",
+    "branch": "Paris",
+    "currency": "EUR",
+    "principal_minor": 283000000,
+    "charges_minor": 11320000,
+    "repaid_minor": 197194400,
+    "outstanding_minor": 97125600,
+    "disbursed_on": "2023-09-05",
+    "matures_on": "2024-09-04",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10034. Sanctioned in EUR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0035",
+    "borrower": "Esha Hegde",
+    "branch": "Paris",
+    "currency": "EUR",
+    "principal_minor": 437500000,
+    "charges_minor": 35000000,
+    "repaid_minor": 311850000,
+    "outstanding_minor": 160650000,
+    "disbursed_on": "2024-01-24",
+    "matures_on": "2031-01-22",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10035. Sanctioned in EUR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0036",
+    "borrower": "Tanvi Fernandes",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 277500000,
+    "charges_minor": 33300000,
+    "repaid_minor": 198912000,
+    "outstanding_minor": 111888000,
+    "disbursed_on": "2023-11-09",
+    "matures_on": "2028-11-07",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10036. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0037",
+    "borrower": "Farhan Kulkarni",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 417500000,
+    "charges_minor": 29225000,
+    "repaid_minor": 227829750,
+    "outstanding_minor": 218895250,
+    "disbursed_on": "2023-04-12",
+    "matures_on": "2027-04-11",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10037. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0038",
+    "borrower": "Ojas Gupta",
+    "branch": "Pune",
+    "currency": "INR",
+    "principal_minor": 379000000,
+    "charges_minor": 15160000,
+    "repaid_minor": 11824800,
+    "outstanding_minor": 382335200,
+    "disbursed_on": "2023-07-29",
+    "matures_on": "2025-07-28",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10038. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0039",
+    "borrower": "Kavya Chandra",
+    "branch": "Paris",
+    "currency": "EUR",
+    "principal_minor": 314500000,
+    "charges_minor": 28305000,
+    "repaid_minor": 195398850,
+    "outstanding_minor": 147406150,
+    "disbursed_on": "2025-12-18",
+    "matures_on": "2023-12-19",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10039. Sanctioned in EUR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0040",
+    "borrower": "Farhan Joshi",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 121000000,
+    "charges_minor": 13310000,
+    "repaid_minor": 33577500,
+    "outstanding_minor": 100732500,
+    "disbursed_on": "2023-11-25",
+    "matures_on": "2028-11-23",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10040. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0041",
+    "borrower": "Kavya Rao",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 435000000,
+    "charges_minor": 17400000,
+    "repaid_minor": 452650000,
+    "outstanding_minor": -250000,
+    "disbursed_on": "2025-09-01",
+    "matures_on": "2031-08-31",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10041. Sanctioned in SGD. Borrower overpaid, refund due."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0042",
+    "borrower": "Varun Rao",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 432000000,
+    "charges_minor": 60480000,
+    "repaid_minor": 73872000,
+    "outstanding_minor": 418608000,
+    "disbursed_on": "2024-03-08",
+    "matures_on": "2026-03-08",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10042. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0043",
+    "borrower": "Jatin Chandra",
+    "branch": "Hyderabad",
+    "currency": "USD",
+    "principal_minor": 460000000,
+    "charges_minor": 27600000,
+    "repaid_minor": 268180000,
+    "outstanding_minor": 219420000,
+    "disbursed_on": "2025-07-28",
+    "matures_on": "2032-07-26",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10043. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0044",
+    "borrower": "Yamini Desai",
+    "branch": "Paris",
+    "currency": "EUR",
+    "principal_minor": 207500000,
+    "charges_minor": 22825000,
+    "repaid_minor": 117465750,
+    "outstanding_minor": 112859250,
+    "disbursed_on": "2022-06-25",
+    "matures_on": "2024-06-24",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10044. Sanctioned in EUR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0045",
+    "borrower": "Tanvi Desai",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 19000000,
+    "charges_minor": 1140000,
+    "repaid_minor": 15105000,
+    "outstanding_minor": -5035000,
+    "disbursed_on": "2024-08-13",
+    "matures_on": "2029-08-12",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10045. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0046",
+    "borrower": "Qasim Kulkarni",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 247500000,
+    "charges_minor": 34650000,
+    "repaid_minor": 124146000,
+    "outstanding_minor": 158004000,
+    "disbursed_on": "2022-11-18",
+    "matures_on": "2024-11-17",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10046. Sanctioned in SGD."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0047",
+    "borrower": "Yamini Varma",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 12000000,
+    "charges_minor": 1680000,
+    "repaid_minor": 1778400,
+    "outstanding_minor": 11901600,
+    "disbursed_on": "2026-12-16",
+    "matures_on": "2024-12-16",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10047. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0048",
+    "borrower": "Harish Fernandes",
+    "branch": "Hyderabad",
+    "currency": "INR",
+    "principal_minor": 451000000,
+    "charges_minor": 31570000,
+    "repaid_minor": 130293900,
+    "outstanding_minor": 352276100,
+    "disbursed_on": "2022-03-01",
+    "matures_on": "2025-02-28",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10048. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0049",
+    "borrower": "Qasim Iyer",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 128000000,
+    "charges_minor": 16640000,
+    "repaid_minor": 59302400,
+    "outstanding_minor": 85337600,
+    "disbursed_on": "2023-06-18",
+    "matures_on": "2030-06-16",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10049. Sanctioned in SGD."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0050",
+    "borrower": "Ritu Shetty",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 36000000,
+    "charges_minor": 3240000,
+    "repaid_minor": 22759200,
+    "outstanding_minor": 16480800,
+    "disbursed_on": "2025-09-20",
+    "matures_on": "2030-09-19",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10050. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0051",
+    "borrower": "Deepa Kulkarni",
+    "branch": "Hyderabad",
+    "currency": "USD",
+    "principal_minor": 428000000,
+    "charges_minor": 51360000,
+    "repaid_minor": 76697600,
+    "outstanding_minor": 402662400,
+    "disbursed_on": "2024-12-27",
+    "matures_on": "2029-12-26",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10051. Sanctioned in USD, foreign currency loan."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0052",
+    "borrower": "Aarav Rao",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 451500000,
+    "charges_minor": 49665000,
+    "repaid_minor": 115267950,
+    "outstanding_minor": 385897050,
+    "disbursed_on": "2025-06-02",
+    "matures_on": "2032-05-31",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10052. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0053",
+    "borrower": "Yamini Chandra",
+    "branch": "Mumbai",
+    "currency": "INR",
+    "principal_minor": 93000000,
+    "charges_minor": 5580000,
+    "repaid_minor": 59148000,
+    "outstanding_minor": 39432000,
+    "disbursed_on": "2025-06-23",
+    "matures_on": "2030-06-22",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10053. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0054",
+    "borrower": "Qasim Joshi",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 171500000,
+    "charges_minor": 24010000,
+    "repaid_minor": 129036600,
+    "outstanding_minor": 66473400,
+    "disbursed_on": "2024-12-24",
+    "matures_on": "2031-12-23",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10054. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0055",
+    "borrower": "Farhan Gupta",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 457000000,
+    "charges_minor": 54840000,
+    "repaid_minor": 35828800,
+    "outstanding_minor": 476011200,
+    "disbursed_on": "2023-05-26",
+    "matures_on": "2024-05-25",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10055. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0056",
+    "borrower": "Farhan Gupta",
+    "branch": "Bengaluru",
+    "currency": "INR",
+    "principal_minor": 457000000,
+    "charges_minor": 54840000,
+    "repaid_minor": 35828800,
+    "outstanding_minor": 476011200,
+    "disbursed_on": "2023-05-26",
+    "matures_on": "2024-05-25",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10055. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0057",
+    "borrower": "Pooja Fernandes",
+    "branch": "Hyderabad",
+    "currency": "INR",
+    "principal_minor": 171500000,
+    "charges_minor": 22295000,
+    "repaid_minor": 124028800,
+    "outstanding_minor": 69766200,
+    "disbursed_on": "2025-05-28",
+    "matures_on": "2031-05-27",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10057. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0058",
+    "borrower": "Pooja Fernandes",
+    "branch": "Hyderabad",
+    "currency": "INR",
+    "principal_minor": 171500000,
+    "charges_minor": 22295000,
+    "repaid_minor": 124028800,
+    "outstanding_minor": 69766200,
+    "disbursed_on": "2025-05-28",
+    "matures_on": "2031-05-27",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10057. Sanctioned in INR."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0059",
+    "borrower": "Naveen Desai",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 453500000,
+    "charges_minor": 36280000,
+    "repaid_minor": 347743800,
+    "outstanding_minor": 142036200,
+    "disbursed_on": "2023-02-21",
+    "matures_on": "2027-02-20",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10059. Sanctioned in SGD."
+   },
+   "version": 1,
+   "person_seq": null
+  },
+  {
+   "loan": {
+    "loan_id": "LN-0060",
+    "borrower": "Naveen Desai",
+    "branch": "Singapore",
+    "currency": "SGD",
+    "principal_minor": 453500000,
+    "charges_minor": 36280000,
+    "repaid_minor": 347743800,
+    "outstanding_minor": 142036200,
+    "disbursed_on": "2023-02-21",
+    "matures_on": "2027-02-20",
+    "status": "active",
+    "merged_into": null,
+    "note": "Application A-10060. Sanctioned in SGD. Second loan on the same day."
+   },
+   "version": 1,
+   "person_seq": null
+  }
+ ],
+ "events": [
+  {
+   "seq": 1,
+   "created_at": "2026-12-24T22:45:15.965088Z",
+   "actor": {
+    "id": "6a2a73c6-c177-4833-8a43-252715b81ea0",
+    "name": "Asha"
+   },
+   "agent_step_id": null,
+   "type": "run_started",
+   "loans": 60
+  },
+  {
+   "seq": 2,
+   "created_at": "2026-12-24T22:45:15.987071Z",
+   "actor": null,
+   "agent_step_id": "b2f362da-74f9-476d-b684-f68323294963",
+   "type": "step_finished",
+   "step_id": "b2f362da-74f9-476d-b684-f68323294963",
+   "tool": "correct_field",
+   "arguments": {},
+   "result": "Done.",
+   "changes": [
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0001",
+       "borrower": "Asha Chandra",
+       "branch": "Pune",
+       "currency": "INR",
+       "principal_minor": 490000000,
+       "charges_minor": 29400000,
+       "repaid_minor": 259700000,
+       "outstanding_minor": 259700000,
+       "disbursed_on": "2025-08-28",
+       "matures_on": "2032-08-26",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10001. Sanctioned in INR."
+      },
+      "version": 1,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0001",
+       "borrower": "Asha Chandra",
+       "branch": "Pune",
+       "currency": "USD",
+       "principal_minor": 490000000,
+       "charges_minor": 29400000,
+       "repaid_minor": 259700000,
+       "outstanding_minor": 259700000,
+       "disbursed_on": "2025-08-28",
+       "matures_on": "2032-08-26",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10001. Sanctioned in INR."
+      },
+      "version": 2,
+      "person_seq": null
+     }
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "created_at": "2026-12-24T22:45:15.996786Z",
+   "actor": {
+    "id": "6a2a73c6-c177-4833-8a43-252715b81ea0",
+    "name": "Asha"
+   },
+   "agent_step_id": "b2f362da-74f9-476d-b684-f68323294963",
+   "type": "corrected",
+   "changes": [
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0002",
+       "borrower": "Pooja Fernandes",
+       "branch": "Singapore",
+       "currency": "SGD",
+       "principal_minor": 53000000,
+       "charges_minor": 4770000,
+       "repaid_minor": 42749800,
+       "outstanding_minor": 15020200,
+       "disbursed_on": "2022-05-01",
+       "matures_on": "2023-05-01",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10002. Sanctioned in SGD."
+      },
+      "version": 1,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0002",
+       "borrower": "Pooja Fernandes",
+       "branch": "Singapore",
+       "currency": "SGD",
+       "principal_minor": 53000000,
+       "charges_minor": 4770000,
+       "repaid_minor": 42749800,
+       "outstanding_minor": -700,
+       "disbursed_on": "2022-05-01",
+       "matures_on": "2023-05-01",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10002. Sanctioned in SGD."
+      },
+      "version": 2,
+      "person_seq": 3
+     }
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "created_at": "2026-12-24T22:45:16.010838Z",
+   "actor": null,
+   "agent_step_id": "51277eb3-4c7a-4d5f-87bd-0afd5f3710b3",
+   "type": "step_finished",
+   "step_id": "51277eb3-4c7a-4d5f-87bd-0afd5f3710b3",
+   "tool": "correct_field",
+   "arguments": {},
+   "result": "Done.",
+   "changes": [
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0001",
+       "borrower": "Asha Chandra",
+       "branch": "Pune",
+       "currency": "USD",
+       "principal_minor": 490000000,
+       "charges_minor": 29400000,
+       "repaid_minor": 259700000,
+       "outstanding_minor": 259700000,
+       "disbursed_on": "2025-08-28",
+       "matures_on": "2032-08-26",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10001. Sanctioned in INR."
+      },
+      "version": 2,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0001",
+       "borrower": "Asha Chandra",
+       "branch": "Pune",
+       "currency": "USD",
+       "principal_minor": 490000000,
+       "charges_minor": 29400000,
+       "repaid_minor": 259700000,
+       "outstanding_minor": 5,
+       "disbursed_on": "2025-08-28",
+       "matures_on": "2032-08-26",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10001. Sanctioned in INR."
+      },
+      "version": 3,
+      "person_seq": null
+     }
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "created_at": "2026-12-24T22:45:16.020019Z",
+   "actor": null,
+   "agent_step_id": "fb56b563-b456-4df4-bd72-61812208bb70",
+   "type": "step_finished",
+   "step_id": "fb56b563-b456-4df4-bd72-61812208bb70",
+   "tool": "correct_field",
+   "arguments": {},
+   "result": "Done.",
+   "changes": [
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0004",
+       "borrower": "Bhavna Kulkarni",
+       "branch": "Bengaluru",
+       "currency": "INR",
+       "principal_minor": 227000000,
+       "charges_minor": 22700000,
+       "repaid_minor": 19976000,
+       "outstanding_minor": 229724000,
+       "disbursed_on": "2023-05-10",
+       "matures_on": "2027-05-09",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10003. Sanctioned in INR."
+      },
+      "version": 1,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0004",
+       "borrower": "Bhavna Kulkarni",
+       "branch": "Bengaluru",
+       "currency": "INR",
+       "principal_minor": 227000000,
+       "charges_minor": 22700000,
+       "repaid_minor": 19976000,
+       "outstanding_minor": 229724000,
+       "disbursed_on": "2023-05-10",
+       "matures_on": "2027-05-09",
+       "status": "merged",
+       "merged_into": "LN-0003",
+       "note": "Application A-10003. Sanctioned in INR."
+      },
+      "version": 2,
+      "person_seq": null
+     }
+    }
+   ]
+  },
+  {
+   "seq": 6,
+   "created_at": "2026-12-24T22:45:16.027972Z",
+   "actor": {
+    "id": "26db5ce3-439a-48ba-9025-13f28585256e",
+    "name": "Kabir"
+   },
+   "agent_step_id": "fb56b563-b456-4df4-bd72-61812208bb70",
+   "type": "corrected",
+   "changes": [
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0001",
+       "borrower": "Asha Chandra",
+       "branch": "Pune",
+       "currency": "USD",
+       "principal_minor": 490000000,
+       "charges_minor": 29400000,
+       "repaid_minor": 259700000,
+       "outstanding_minor": 5,
+       "disbursed_on": "2025-08-28",
+       "matures_on": "2032-08-26",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10001. Sanctioned in INR."
+      },
+      "version": 3,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0001",
+       "borrower": "Asha Chandra",
+       "branch": "Pune",
+       "currency": "USD",
+       "principal_minor": 490000000,
+       "charges_minor": 29400000,
+       "repaid_minor": 259700000,
+       "outstanding_minor": 5,
+       "disbursed_on": "2025-08-28",
+       "matures_on": "2031-01-01",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10001. Sanctioned in INR."
+      },
+      "version": 4,
+      "person_seq": 6
+     }
+    }
+   ]
+  },
+  {
+   "seq": 7,
+   "created_at": "2026-12-24T22:45:16.037036Z",
+   "actor": {
+    "id": "6a2a73c6-c177-4833-8a43-252715b81ea0",
+    "name": "Asha"
+   },
+   "agent_step_id": "b2f362da-74f9-476d-b684-f68323294963",
+   "type": "rewound",
+   "to_seq": 2,
+   "changes": [
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0002",
+       "borrower": "Pooja Fernandes",
+       "branch": "Singapore",
+       "currency": "SGD",
+       "principal_minor": 53000000,
+       "charges_minor": 4770000,
+       "repaid_minor": 42749800,
+       "outstanding_minor": -700,
+       "disbursed_on": "2022-05-01",
+       "matures_on": "2023-05-01",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10002. Sanctioned in SGD."
+      },
+      "version": 2,
+      "person_seq": 3
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0002",
+       "borrower": "Pooja Fernandes",
+       "branch": "Singapore",
+       "currency": "SGD",
+       "principal_minor": 53000000,
+       "charges_minor": 4770000,
+       "repaid_minor": 42749800,
+       "outstanding_minor": 15020200,
+       "disbursed_on": "2022-05-01",
+       "matures_on": "2023-05-01",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10002. Sanctioned in SGD."
+      },
+      "version": 3,
+      "person_seq": null
+     }
+    },
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0004",
+       "borrower": "Bhavna Kulkarni",
+       "branch": "Bengaluru",
+       "currency": "INR",
+       "principal_minor": 227000000,
+       "charges_minor": 22700000,
+       "repaid_minor": 19976000,
+       "outstanding_minor": 229724000,
+       "disbursed_on": "2023-05-10",
+       "matures_on": "2027-05-09",
+       "status": "merged",
+       "merged_into": "LN-0003",
+       "note": "Application A-10003. Sanctioned in INR."
+      },
+      "version": 2,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0004",
+       "borrower": "Bhavna Kulkarni",
+       "branch": "Bengaluru",
+       "currency": "INR",
+       "principal_minor": 227000000,
+       "charges_minor": 22700000,
+       "repaid_minor": 19976000,
+       "outstanding_minor": 229724000,
+       "disbursed_on": "2023-05-10",
+       "matures_on": "2027-05-09",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10003. Sanctioned in INR."
+      },
+      "version": 3,
+      "person_seq": null
+     }
+    }
+   ],
+   "kept": [
+    "LN-0001"
+   ]
+  },
+  {
+   "seq": 8,
+   "created_at": "2026-12-24T22:45:16.047806Z",
+   "actor": null,
+   "agent_step_id": "481e9a55-8d28-4e89-94e2-f0f2b658aef1",
+   "type": "step_finished",
+   "step_id": "481e9a55-8d28-4e89-94e2-f0f2b658aef1",
+   "tool": "correct_field",
+   "arguments": {},
+   "result": "Done.",
+   "changes": [
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0005",
+       "borrower": "Gauri Bose",
+       "branch": "Bengaluru",
+       "currency": "USD",
+       "principal_minor": 300000000,
+       "charges_minor": 39000000,
+       "repaid_minor": 169500000,
+       "outstanding_minor": 169500000,
+       "disbursed_on": "2022-04-14",
+       "matures_on": "2027-04-13",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10005. Sanctioned in INR."
+      },
+      "version": 1,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0005",
+       "borrower": "Gauri Bose",
+       "branch": "Bengaluru",
+       "currency": "USD",
+       "principal_minor": 300000000,
+       "charges_minor": 39000000,
+       "repaid_minor": 169500000,
+       "outstanding_minor": 169500000,
+       "disbursed_on": "2020-02-29",
+       "matures_on": "2027-04-13",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10005. Sanctioned in INR."
+      },
+      "version": 2,
+      "person_seq": null
+     }
+    }
+   ]
+  },
+  {
+   "seq": 9,
+   "created_at": "2026-12-24T22:45:16.056443Z",
+   "actor": {
+    "id": "6a2a73c6-c177-4833-8a43-252715b81ea0",
+    "name": "Asha"
+   },
+   "agent_step_id": "fb56b563-b456-4df4-bd72-61812208bb70",
+   "type": "rewound",
+   "to_seq": 6,
+   "changes": [
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0002",
+       "borrower": "Pooja Fernandes",
+       "branch": "Singapore",
+       "currency": "SGD",
+       "principal_minor": 53000000,
+       "charges_minor": 4770000,
+       "repaid_minor": 42749800,
+       "outstanding_minor": 15020200,
+       "disbursed_on": "2022-05-01",
+       "matures_on": "2023-05-01",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10002. Sanctioned in SGD."
+      },
+      "version": 3,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0002",
+       "borrower": "Pooja Fernandes",
+       "branch": "Singapore",
+       "currency": "SGD",
+       "principal_minor": 53000000,
+       "charges_minor": 4770000,
+       "repaid_minor": 42749800,
+       "outstanding_minor": -700,
+       "disbursed_on": "2022-05-01",
+       "matures_on": "2023-05-01",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10002. Sanctioned in SGD."
+      },
+      "version": 4,
+      "person_seq": 3
+     }
+    },
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0004",
+       "borrower": "Bhavna Kulkarni",
+       "branch": "Bengaluru",
+       "currency": "INR",
+       "principal_minor": 227000000,
+       "charges_minor": 22700000,
+       "repaid_minor": 19976000,
+       "outstanding_minor": 229724000,
+       "disbursed_on": "2023-05-10",
+       "matures_on": "2027-05-09",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10003. Sanctioned in INR."
+      },
+      "version": 3,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0004",
+       "borrower": "Bhavna Kulkarni",
+       "branch": "Bengaluru",
+       "currency": "INR",
+       "principal_minor": 227000000,
+       "charges_minor": 22700000,
+       "repaid_minor": 19976000,
+       "outstanding_minor": 229724000,
+       "disbursed_on": "2023-05-10",
+       "matures_on": "2027-05-09",
+       "status": "merged",
+       "merged_into": "LN-0003",
+       "note": "Application A-10003. Sanctioned in INR."
+      },
+      "version": 4,
+      "person_seq": null
+     }
+    },
+    {
+     "before": {
+      "loan": {
+       "loan_id": "LN-0005",
+       "borrower": "Gauri Bose",
+       "branch": "Bengaluru",
+       "currency": "USD",
+       "principal_minor": 300000000,
+       "charges_minor": 39000000,
+       "repaid_minor": 169500000,
+       "outstanding_minor": 169500000,
+       "disbursed_on": "2020-02-29",
+       "matures_on": "2027-04-13",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10005. Sanctioned in INR."
+      },
+      "version": 2,
+      "person_seq": null
+     },
+     "after": {
+      "loan": {
+       "loan_id": "LN-0005",
+       "borrower": "Gauri Bose",
+       "branch": "Bengaluru",
+       "currency": "USD",
+       "principal_minor": 300000000,
+       "charges_minor": 39000000,
+       "repaid_minor": 169500000,
+       "outstanding_minor": 169500000,
+       "disbursed_on": "2022-04-14",
+       "matures_on": "2027-04-13",
+       "status": "active",
+       "merged_into": null,
+       "note": "Application A-10005. Sanctioned in INR."
+      },
+      "version": 3,
+      "person_seq": null
+     }
+    }
+   ],
+   "kept": []
+  },
+  {
+   "seq": 10,
+   "created_at": "2026-12-24T22:45:16.063112Z",
+   "actor": {
+    "id": "6a2a73c6-c177-4833-8a43-252715b81ea0",
+    "name": "Asha"
+   },
+   "agent_step_id": "fb56b563-b456-4df4-bd72-61812208bb70",
+   "type": "resumed"
+  },
+  {
+   "seq": 11,
+   "created_at": "2026-12-24T22:45:16.065034Z",
+   "actor": {
+    "id": "26db5ce3-439a-48ba-9025-13f28585256e",
+    "name": "Kabir"
+   },
+   "agent_step_id": "fb56b563-b456-4df4-bd72-61812208bb70",
+   "type": "pause_requested"
+  },
+  {
+   "seq": 12,
+   "created_at": "2026-12-24T22:45:16.068363Z",
+   "actor": null,
+   "agent_step_id": "fb56b563-b456-4df4-bd72-61812208bb70",
+   "type": "paused",
+   "reason": "requested",
+   "next_step": null
+  }
+ ],
+ "after": [
+  {
+   "seq": 1,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": []
+  },
+  {
+   "seq": 2,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 259700000,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2032-08-26",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 2,
+     "person_seq": null
+    }
+   ]
+  },
+  {
+   "seq": 3,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 259700000,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2032-08-26",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 2,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": -700,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 2,
+     "person_seq": 3
+    }
+   ]
+  },
+  {
+   "seq": 4,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 5,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2032-08-26",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 3,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": -700,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 2,
+     "person_seq": 3
+    }
+   ]
+  },
+  {
+   "seq": 5,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 5,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2032-08-26",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 3,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": -700,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 2,
+     "person_seq": 3
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0004",
+      "borrower": "Bhavna Kulkarni",
+      "branch": "Bengaluru",
+      "currency": "INR",
+      "principal_minor": 227000000,
+      "charges_minor": 22700000,
+      "repaid_minor": 19976000,
+      "outstanding_minor": 229724000,
+      "disbursed_on": "2023-05-10",
+      "matures_on": "2027-05-09",
+      "status": "merged",
+      "merged_into": "LN-0003",
+      "note": "Application A-10003. Sanctioned in INR."
+     },
+     "version": 2,
+     "person_seq": null
+    }
+   ]
+  },
+  {
+   "seq": 6,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 5,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2031-01-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": 6
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": -700,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 2,
+     "person_seq": 3
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0004",
+      "borrower": "Bhavna Kulkarni",
+      "branch": "Bengaluru",
+      "currency": "INR",
+      "principal_minor": 227000000,
+      "charges_minor": 22700000,
+      "repaid_minor": 19976000,
+      "outstanding_minor": 229724000,
+      "disbursed_on": "2023-05-10",
+      "matures_on": "2027-05-09",
+      "status": "merged",
+      "merged_into": "LN-0003",
+      "note": "Application A-10003. Sanctioned in INR."
+     },
+     "version": 2,
+     "person_seq": null
+    }
+   ]
+  },
+  {
+   "seq": 7,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 5,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2031-01-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": 6
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": 15020200,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 3,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0004",
+      "borrower": "Bhavna Kulkarni",
+      "branch": "Bengaluru",
+      "currency": "INR",
+      "principal_minor": 227000000,
+      "charges_minor": 22700000,
+      "repaid_minor": 19976000,
+      "outstanding_minor": 229724000,
+      "disbursed_on": "2023-05-10",
+      "matures_on": "2027-05-09",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10003. Sanctioned in INR."
+     },
+     "version": 3,
+     "person_seq": null
+    }
+   ]
+  },
+  {
+   "seq": 8,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 5,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2031-01-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": 6
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": 15020200,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 3,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0004",
+      "borrower": "Bhavna Kulkarni",
+      "branch": "Bengaluru",
+      "currency": "INR",
+      "principal_minor": 227000000,
+      "charges_minor": 22700000,
+      "repaid_minor": 19976000,
+      "outstanding_minor": 229724000,
+      "disbursed_on": "2023-05-10",
+      "matures_on": "2027-05-09",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10003. Sanctioned in INR."
+     },
+     "version": 3,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0005",
+      "borrower": "Gauri Bose",
+      "branch": "Bengaluru",
+      "currency": "USD",
+      "principal_minor": 300000000,
+      "charges_minor": 39000000,
+      "repaid_minor": 169500000,
+      "outstanding_minor": 169500000,
+      "disbursed_on": "2020-02-29",
+      "matures_on": "2027-04-13",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10005. Sanctioned in INR."
+     },
+     "version": 2,
+     "person_seq": null
+    }
+   ]
+  },
+  {
+   "seq": 9,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 5,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2031-01-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": 6
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": -700,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 4,
+     "person_seq": 3
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0004",
+      "borrower": "Bhavna Kulkarni",
+      "branch": "Bengaluru",
+      "currency": "INR",
+      "principal_minor": 227000000,
+      "charges_minor": 22700000,
+      "repaid_minor": 19976000,
+      "outstanding_minor": 229724000,
+      "disbursed_on": "2023-05-10",
+      "matures_on": "2027-05-09",
+      "status": "merged",
+      "merged_into": "LN-0003",
+      "note": "Application A-10003. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0005",
+      "borrower": "Gauri Bose",
+      "branch": "Bengaluru",
+      "currency": "USD",
+      "principal_minor": 300000000,
+      "charges_minor": 39000000,
+      "repaid_minor": 169500000,
+      "outstanding_minor": 169500000,
+      "disbursed_on": "2022-04-14",
+      "matures_on": "2027-04-13",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10005. Sanctioned in INR."
+     },
+     "version": 3,
+     "person_seq": null
+    }
+   ]
+  },
+  {
+   "seq": 11,
+   "status": "running",
+   "pause_requested": true,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 5,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2031-01-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": 6
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": -700,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 4,
+     "person_seq": 3
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0004",
+      "borrower": "Bhavna Kulkarni",
+      "branch": "Bengaluru",
+      "currency": "INR",
+      "principal_minor": 227000000,
+      "charges_minor": 22700000,
+      "repaid_minor": 19976000,
+      "outstanding_minor": 229724000,
+      "disbursed_on": "2023-05-10",
+      "matures_on": "2027-05-09",
+      "status": "merged",
+      "merged_into": "LN-0003",
+      "note": "Application A-10003. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0005",
+      "borrower": "Gauri Bose",
+      "branch": "Bengaluru",
+      "currency": "USD",
+      "principal_minor": 300000000,
+      "charges_minor": 39000000,
+      "repaid_minor": 169500000,
+      "outstanding_minor": 169500000,
+      "disbursed_on": "2022-04-14",
+      "matures_on": "2027-04-13",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10005. Sanctioned in INR."
+     },
+     "version": 3,
+     "person_seq": null
+    }
+   ]
+  },
+  {
+   "seq": 12,
+   "status": "paused",
+   "pause_requested": false,
+   "rows": [
+    {
+     "loan": {
+      "loan_id": "LN-0001",
+      "borrower": "Asha Chandra",
+      "branch": "Pune",
+      "currency": "USD",
+      "principal_minor": 490000000,
+      "charges_minor": 29400000,
+      "repaid_minor": 259700000,
+      "outstanding_minor": 5,
+      "disbursed_on": "2025-08-28",
+      "matures_on": "2031-01-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10001. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": 6
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0002",
+      "borrower": "Pooja Fernandes",
+      "branch": "Singapore",
+      "currency": "SGD",
+      "principal_minor": 53000000,
+      "charges_minor": 4770000,
+      "repaid_minor": 42749800,
+      "outstanding_minor": -700,
+      "disbursed_on": "2022-05-01",
+      "matures_on": "2023-05-01",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10002. Sanctioned in SGD."
+     },
+     "version": 4,
+     "person_seq": 3
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0004",
+      "borrower": "Bhavna Kulkarni",
+      "branch": "Bengaluru",
+      "currency": "INR",
+      "principal_minor": 227000000,
+      "charges_minor": 22700000,
+      "repaid_minor": 19976000,
+      "outstanding_minor": 229724000,
+      "disbursed_on": "2023-05-10",
+      "matures_on": "2027-05-09",
+      "status": "merged",
+      "merged_into": "LN-0003",
+      "note": "Application A-10003. Sanctioned in INR."
+     },
+     "version": 4,
+     "person_seq": null
+    },
+    {
+     "loan": {
+      "loan_id": "LN-0005",
+      "borrower": "Gauri Bose",
+      "branch": "Bengaluru",
+      "currency": "USD",
+      "principal_minor": 300000000,
+      "charges_minor": 39000000,
+      "repaid_minor": 169500000,
+      "outstanding_minor": 169500000,
+      "disbursed_on": "2022-04-14",
+      "matures_on": "2027-04-13",
+      "status": "active",
+      "merged_into": null,
+      "note": "Application A-10005. Sanctioned in INR."
+     },
+     "version": 3,
+     "person_seq": null
+    }
+   ]
+  }
+ ]
+}

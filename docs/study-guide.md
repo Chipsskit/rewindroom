@@ -1,6 +1,6 @@
 # Study guide
 
-What each idea is, where it is in this code, and how to check that you understood it. It grows with each milestone. WebSockets come with milestone 3, MCP with version 2.
+What each idea is, where it is in this code, and how to check that you understood it. It grows with each milestone. MCP comes with version 2.
 
 ## 1. Event sourcing
 
@@ -118,3 +118,33 @@ A recording is found by a hash of the full request. Change one word in the promp
 ## 12. Two kinds of "too many requests"
 
 Both arrive as status 429. A limit per minute goes away by waiting, so the client waits and tries again. A limit per day does not, so trying again wastes time and the page should offer the recorded run. The client reads the name of the limit in the answer to tell them apart.
+
+**What our first eval showed.** 4 of 12 fixed, 3 wrong edits. The tests were all green at that moment. The recording showed the reasons step by step, which is why recordings are worth keeping. The changes were then tried on a different ledger. Improving a prompt on the same data that gives the final score is like practising with the exam paper.
+
+## 13. WebSockets
+
+**The idea.** With HTTP the browser asks and the server answers. A WebSocket stays open, and both sides can speak at any time. It starts as an HTTP request and is then "upgraded".
+
+**Here.** The server only sends events and presence. Commands still go over HTTP, because there each one gets a status code and a typed error. See [live.py](../api/src/rewindroom/live.py) and [connection.ts](../web/src/room/connection.ts).
+
+**The hard part is the gap.** A phone goes through a tunnel. What did it miss? Every event has a number. The browser says "I have 41" and gets 42 onwards. Joining for the first time is the same request with an older number, so there is only one way in, and it is tested all the time.
+
+**Check yourself.** Why does the server let you join before it reads the log? *An event written between reading and joining would be in neither. The other way round it can be in both, and the number shows that it is a duplicate.*
+
+**Check yourself.** The network dies without a goodbye. How does the browser notice? *It sends a ping every 30 seconds. No answer within 10 seconds means lost. The browser's own close event can take minutes.*
+
+**Backpressure.** One reader is slow and its queue grows. You can wait (everybody becomes slow), keep growing (memory runs out), or drop the reader. We drop it, because coming back is cheap.
+
+## 14. One function builds the screen
+
+`applyEvent(state, event)` in [state.ts](../web/src/room/state.ts) takes a state and returns the next one, without changing the old one. This is a **pure function**, also called a **reducer**. Same input, same result, so it is easy to test.
+
+- Live events, the history and the tests all use it.
+- **Python and TypeScript have to agree.** [history.json](../contract/history.json) was made by the real server. Both test suites replay it and compare the ledger after every event. This is a **contract test**.
+- Looking at an earlier step works backwards from now: put each newer event's "before" back, newest first.
+
+## 15. Virtualised tables
+
+2,000 rows with 9 cells are 18,000 elements, and the browser has to lay out all of them. So only the rows near the screen are drawn, plus two empty rows that are as tall as everything left out. The scrollbar is right, and it is still a real `<table>`, so screen readers can use it. `aria-rowcount` tells them the real length.
+
+**What it costs:** the browser's own search (Ctrl+F) finds only drawn rows. That is why the page has its own search field.

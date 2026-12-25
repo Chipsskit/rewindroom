@@ -17,6 +17,7 @@ from rewindroom.auth import Auth
 from rewindroom.config import Settings
 from rewindroom.db import migrate, open_pool
 from rewindroom.ledger import Ledger
+from rewindroom.live import Hub, RoomMessage
 from rewindroom.problems import STATUS, FieldProblem, InvalidInput, Problem, ProblemError
 from rewindroom.routes import router
 
@@ -36,7 +37,8 @@ def create_app(settings: Settings | None = None, *, model: ChatModel | None = No
             await migrate(pool, settings.migrations_dir)
             app.state.auth = Auth(pool, settings.token_secret.get_secret_value())
             await app.state.auth.add_demo_users()
-            app.state.ledger = ledger = Ledger(pool, settings.runs_per_day)
+            app.state.hub = hub = Hub()
+            app.state.ledger = ledger = Ledger(pool, settings.runs_per_day, hub.publish)
             app.state.runner = runner = Runner(
                 ledger,
                 model or own_model,
@@ -79,6 +81,11 @@ def create_app(settings: Settings | None = None, *, model: ChatModel | None = No
     async def health() -> Health:
         """Is the process up? Leaves the database alone: Render asks all the time, and Neon should sleep."""
         return Health(status="ok")
+
+    # OpenAPI has no words for WebSockets. Listed as a webhook, the messages still get generated types.
+    @app.webhooks.get("roomMessage", operation_id="roomMessage")
+    async def room_message() -> RoomMessage:  # type: ignore[empty-body]
+        """What the server sends on `/v1/runs/{run_id}/ws`."""
 
     app.include_router(router)
     return app

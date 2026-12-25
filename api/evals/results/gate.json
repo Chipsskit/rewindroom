@@ -1,0 +1,22 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "extra_settings": {
+    "reasoning_effort": "low"
+  },
+  "measured_on": "2026-12-25",
+  "usd_per_run_at_paid_prices": 0.0382,
+  "runs": [
+    {
+      "score": {
+        "errors": 12,
+        "fixed": 12,
+        "wrong_edits": 0
+      },
+      "steps": 19,
+      "model_calls": 20,
+      "input_tokens": 105188,
+      "output_tokens": 2657,
+      "finished": "done"
+    }
+  ]
+}

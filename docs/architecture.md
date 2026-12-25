@@ -2,7 +2,7 @@
 
 An AI agent repairs a messy, synthetic loan ledger while signed-in people watch. An Operator can pause it, correct it, or rewind the ledger to any earlier step.
 
-**Status:** version 1 is built and tested on one computer. It is not online yet: [launch.md](launch.md) has the steps. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D60).
+**Status:** version 1 is online at <https://rewindroom.vercel.app>. [launch.md](launch.md) says how, and what was checked. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D64).
 
 ## The one idea to remember
 

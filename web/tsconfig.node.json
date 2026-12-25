@@ -19,6 +19,7 @@
     "vite.config.ts",
     "playwright.config.ts",
     "playwright.measure.config.ts",
+    "playwright.live.config.ts",
     "e2e",
     "measure"
   ]

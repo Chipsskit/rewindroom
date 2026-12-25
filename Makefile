@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db api web types check check-api check-web e2e demo shared-history measure-rewind eval-record eval-measure eval-gate capture-run measure-web
+.PHONY: help setup db api api-neon web types check check-api check-web e2e demo shared-history measure-rewind eval-record eval-measure eval-gate capture-run measure-web
 
 help:      ## Show the commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 18
@@ -12,6 +12,10 @@ setup:     ## Install everything and create .env
 
 db:        ## Start Postgres in Docker
 	docker compose up -d --wait db
+
+# The direct address: the API has its own pool, and it uses locks that a pooler would break.
+api-neon:  ## Like `make api`, with the live Neon database instead of Docker. Pauses live runs, so not after the launch
+	cd api && REWINDROOM_DATABASE_URL="$$(sed -n 's/^DATABASE_URL_UNPOOLED=//p' ../.env | tr -d '"')" uv run uvicorn --factory rewindroom.app:create_app --port 8100
 
 api:       ## Start the API on http://localhost:8100
 	cd api && uv run uvicorn --factory rewindroom.app:create_app --reload --port 8100

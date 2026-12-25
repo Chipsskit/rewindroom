@@ -147,3 +147,11 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 **D59. Playback can be stopped.** Things that move by themselves for more than five seconds need a way to stop them (WCAG 2.2.2). The button says "Stop playback", because "Pause" already means the agent.
 
 **D60. Two measurements with their limits written in the result file.** The delay between two browsers is measured on one computer, so both use the same clock. *Rejected:* comparing the server's time with the browser's time across machines, where the clocks differ by more than the result.
+
+## Launch
+
+**D61. The name stays RewindRoom.** It says what the product does. *Known:* a clip channel uses rewindroom.app, and Rubrik sells a product called Agent Rewind. *Limit:* this was a web search, not a trademark check.
+
+**D62. Local work stays on Docker, and Neon's address has its own name.** `neon deploy` writes `DATABASE_URL` into `.env`, but the app only reads `REWINDROOM_DATABASE_URL`. So a local test or eval can never reach the live database by accident. *Cost:* one extra command, `make api-neon`.
+
+**D63. Tests on Neon use a temporary branch.** A branch is a copy that costs nothing until it changes and is deleted afterwards, so the live database stays clean.

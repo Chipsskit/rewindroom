@@ -3,7 +3,7 @@ import { chromium, expect, firefox, test } from '@playwright/test'
 import { Person } from './people.ts'
 
 test('an Operator in Chromium and a Viewer in Firefox share one run', async ({ baseURL }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(150_000) // upper limits, long enough for a database on another continent
   const browsers = await Promise.all([chromium.launch(), firefox.launch()])
   try {
     const asha = await Person.open(browsers[0], baseURL)
@@ -37,7 +37,7 @@ test('an Operator in Chromium and a Viewer in Firefox share one run', async ({ b
     await test.step('the agent carries on to the end', async () => {
       await asha.button('Resume').click()
       for (const person of both)
-        await expect(person.status).toContainText('Finished', { timeout: 40_000 })
+        await expect(person.status).toContainText('Finished', { timeout: 90_000 })
       expect(await meera.changedLoans()).toBe(await asha.changedLoans())
     })
 

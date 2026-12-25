@@ -1,0 +1,8 @@
+{
+  "name": "rewindroom-neon",
+  "private": true,
+  "description": "Only for neon.ts, which describes the Neon project",
+  "dependencies": {
+    "@neon/config": "^1.19.0"
+  }
+}

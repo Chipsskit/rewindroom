@@ -963,6 +963,31 @@
             },
             "type": "array",
             "title": "Changes"
+          },
+          "through": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "mcp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Through",
+            "description": "Set when a person's own AI tool did it."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "The evidence. Only AI tools have to give one."
           }
         },
         "type": "object",

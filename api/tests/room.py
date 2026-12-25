@@ -5,7 +5,7 @@ from typing import Any, Literal
 from uuid import UUID, uuid4
 
 from rewindroom.db import Pool
-from rewindroom.ledger import AgentWrite, Ledger, Merge, ledger_hash
+from rewindroom.ledger import Ledger, Merge, RowWrite, ledger_hash
 from rewindroom.models import (
     CorrectionRequest,
     Event,
@@ -68,7 +68,7 @@ class Room:
     ) -> StepFinished:
         """The agent changes one loan. The run is running just for that moment."""
         row = (await self.rows())[loan_id]
-        write = AgentWrite(loan_id, row.version, Merge(merge_into) if merge_into else LoanPatch(**patch))
+        write = RowWrite(loan_id, row.version, Merge(merge_into) if merge_into else LoanPatch(**patch))
         await self.set_status("running")
         try:
             event = await self.ledger.record_step(

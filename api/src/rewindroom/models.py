@@ -100,6 +100,8 @@ class StepFinished(_Event):
 class Corrected(_Event):
     type: Literal["corrected"]
     changes: list[RowChange]
+    through: Literal["mcp"] | None = Field(default=None, description="Set when a person's own AI tool did it.")
+    reason: str | None = Field(default=None, description="The evidence. Only AI tools have to give one.")
 
 
 class Rewound(_Event):

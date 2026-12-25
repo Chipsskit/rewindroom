@@ -13,7 +13,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, ValidationError
 
-from rewindroom.ledger import AgentWrite, Ledger, Merge, PersonEditedError
+from rewindroom.ledger import Ledger, Merge, MergeTargetClosedError, PersonEditedError, RowWrite
 from rewindroom.models import LedgerRow, Loan, LoanPatch, StepFinished
 from rewindroom.problems import ProblemError, VersionConflict
 from rewindroom.seed import BRANCH_CURRENCY
@@ -22,10 +22,14 @@ MAX_SUSPECTS = 20
 _SHORTEST_USUAL_LOAN = timedelta(days=30)
 
 
+Check = Literal["currency", "negative_balance", "dates", "duplicates"]
+LoanField = Literal["currency", "outstanding_minor", "disbursed_on", "matures_on"]
+
+
 class FindSuspects(BaseModel):
     """Runs one check over the whole ledger. Returns rows that look unusual, with their notes. Some are correct."""
 
-    check: Literal["currency", "negative_balance", "dates", "duplicates"]
+    check: Check
 
 
 class ReadLoan(BaseModel):
@@ -38,7 +42,7 @@ class CorrectField(BaseModel):
     """Changes one field of one loan."""
 
     loan_id: str
-    field: Literal["currency", "outstanding_minor", "disbursed_on", "matures_on"]
+    field: LoanField
     value: str = Field(description="The new value. Amounts as whole minor units, dates as YYYY-MM-DD.")
     reason: str = Field(description="The evidence, in one sentence.")
 
@@ -54,31 +58,52 @@ class MergeDuplicate(BaseModel):
 @dataclass(frozen=True)
 class Outcome:
     result: str
-    writes: tuple[AgentWrite, ...] = ()
+    writes: tuple[RowWrite, ...] = ()
 
 
 Rows = dict[str, LedgerRow]
 
 
-def _find_suspects(call: FindSuspects, rows: Rows) -> Outcome:
+# --- The rules. The MCP server (mcp.py) uses them too, so both kinds of AI get the same answers ---------
+
+
+def suspects(check: Check, rows: Rows) -> list[Loan]:
+    """Loans that look unusual. Some are correct: the note tells."""
     loans = [row.loan for row in rows.values() if row.loan.status == "active"]
-    if call.check == "currency":
-        found = [loan for loan in loans if loan.currency != BRANCH_CURRENCY[loan.branch]]
-    elif call.check == "negative_balance":
-        found = [loan for loan in loans if loan.outstanding_minor < 0]
-    elif call.check == "dates":
-        found = [loan for loan in loans if loan.matures_on - loan.disbursed_on < _SHORTEST_USUAL_LOAN]
-    else:
-        groups = defaultdict(list)
-        for loan in loans:
-            groups[loan.borrower, loan.principal_minor, loan.disbursed_on].append(loan)
-        found = [loan for group in groups.values() if len(group) > 1 for loan in group]
+    if check == "currency":
+        return [loan for loan in loans if loan.currency != BRANCH_CURRENCY[loan.branch]]
+    if check == "negative_balance":
+        return [loan for loan in loans if loan.outstanding_minor < 0]
+    if check == "dates":
+        return [loan for loan in loans if loan.matures_on - loan.disbursed_on < _SHORTEST_USUAL_LOAN]
+    groups = defaultdict(list)
+    for loan in loans:
+        groups[_identity(loan)].append(loan)
+    return [loan for group in groups.values() if len(group) > 1 for loan in group]
+
+
+def amount_due(loan: Loan) -> int:
+    return loan.principal_minor + loan.charges_minor - loan.repaid_minor
+
+
+def why_no_merge(keep: Loan, duplicate: Loan) -> str | None:
+    if keep.status != "active" or duplicate.status != "active":
+        return "one of the two loans is already merged."
+    if keep.loan_id == duplicate.loan_id or _identity(keep) != _identity(duplicate):
+        return "a merge needs two different rows with the same borrower, amount and start date."
+    return None
+
+
+# --- The agent's tools ----------------------------------------------------------------------------------
+
+
+def _find_suspects(call: FindSuspects, rows: Rows) -> Outcome:
+    found = suspects(call.check, rows)
     shown = [_for_model(rows[loan.loan_id]) for loan in found[:MAX_SUSPECTS]]
     if call.check == "negative_balance":
         # Models are bad at sums and code is not. Whether to change anything is still the model's decision.
         for loan, evidence in zip(found, shown, strict=False):
-            due = loan.principal_minor + loan.charges_minor - loan.repaid_minor
-            evidence["principal_plus_charges_minus_repaid"] = due
+            evidence["principal_plus_charges_minus_repaid"] = amount_due(loan)
     return Outcome(_text({"check": call.check, "found": len(found), "suspects": shown}))
 
 
@@ -96,17 +121,15 @@ def _correct_field(call: CorrectField, rows: Rows) -> Outcome:
     before = getattr(row.loan, call.field)
     return Outcome(
         f"Done. {call.field} was {before} and is now {call.value}. The loan now: {now}",
-        (AgentWrite(call.loan_id, row.version, patch),),
+        (RowWrite(call.loan_id, row.version, patch),),
     )
 
 
 def _merge_duplicate(call: MergeDuplicate, rows: Rows) -> Outcome:
     keep, duplicate = rows[call.keep_id], rows[call.duplicate_id]
-    if keep.loan.status != "active" or duplicate.loan.status != "active":
-        return Outcome("Refused: one of the two loans is already merged.")
-    if keep is duplicate or _identity(keep.loan) != _identity(duplicate.loan):
-        return Outcome("Refused: a merge needs two different rows with the same borrower, amount and start date.")
-    write = AgentWrite(call.duplicate_id, duplicate.version, Merge(into=call.keep_id))
+    if refusal := why_no_merge(keep.loan, duplicate.loan):
+        return Outcome(f"Refused: {refusal}")
+    write = RowWrite(call.duplicate_id, duplicate.version, Merge(into=call.keep_id))
     return Outcome(f"Done. {call.duplicate_id} is merged into {call.keep_id}.", (write,))
 
 
@@ -161,6 +184,8 @@ async def use_tool(ledger: Ledger, run_id: UUID, step_id: UUID, name: str, argum
         return await record(_run(name, parsed, rows))
     except PersonEditedError as error:
         return await record(Outcome(f"Refused: a person edited {error}. Leave this row as it is."))
+    except MergeTargetClosedError as error:
+        return await record(Outcome(f"Refused: {error} was just merged into another loan."))
     except ProblemError as error:
         if not isinstance(error.problem, VersionConflict):
             raise

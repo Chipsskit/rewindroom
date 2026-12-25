@@ -1,5 +1,6 @@
 """The agent with a real database and real checkpoints. Only the model is a stand-in."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from typing import Any
@@ -131,11 +132,23 @@ async def test_an_unchanged_ledger_costs_no_second_model_request(live: Live) -> 
     assert len(live.model.requests) == whole_run
 
 
-async def test_pausing_again_right_after_resuming_stops_the_same_tool(live: Live) -> None:
+async def test_pausing_again_right_after_resuming_stops_the_same_tool(
+    live: Live, monkeypatch: pytest.MonkeyPatch
+) -> None:
     live.model.during[3] = live.pause
     await live.play()
+
+    paused_again = asyncio.Event()
+    look = live.ledger.is_pause_requested
+
+    async def look_after_the_pause(run_id: UUID) -> bool:
+        await paused_again.wait()  # otherwise the resumed agent may look first and rightly use the tool
+        return await look(run_id)
+
+    monkeypatch.setattr(live.ledger, "is_pause_requested", look_after_the_pause)
     await live.runner.resume(live.run_id, live.asha)
-    await live.pause()  # before the resumed task had a chance to run
+    await live.pause()
+    paused_again.set()
     await live.until_stopped()
     assert len(await live.steps()) == 2
     assert (await live.ledger.get_run(live.run_id)).status == "paused"

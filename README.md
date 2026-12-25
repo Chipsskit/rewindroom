@@ -4,7 +4,7 @@
 
 **Live: [rewindroom.vercel.app](https://rewindroom.vercel.app)**. A recorded run plays at once. "Run live" opens a room with the real agent: choose a demo person, no sign-up. The free server may need up to a minute to wake, and live runs are limited to a few a day.
 
-Version 1: React and TypeScript, FastAPI, LangGraph, WebSockets, Postgres on Neon, Playwright and an agent eval in CI.
+React and TypeScript, FastAPI, LangGraph, WebSockets, an MCP server, Postgres on Neon, Playwright and an agent eval in CI.
 
 **Measured:**
 
@@ -25,6 +25,19 @@ make check    # format, lint, types, tests, build
 make e2e      # Chromium and Firefox against the real API
 make e2e-live # the same against the live site, uses two of the day's live runs
 ```
+
+## Use it from your own AI tool
+
+The API is also an [MCP](https://modelcontextprotocol.io) server (specification 2026-07-28, stateless). Other AI tools can look for errors in a room's ledger and correct them. Everybody in the room sees it live and can rewind it. With `make demo` running, get a token for two hours and list the tools:
+
+```bash
+TOKEN=$(curl -s localhost:8100/v1/sessions -H 'Content-Type: application/json' \
+  -d '{"email":"asha@demo.example","password":"rewind-demo"}' | sed 's/.*"token":"\([^"]*\)".*/\1/')
+npx @modelcontextprotocol/inspector --cli http://localhost:8100/mcp --transport http \
+  --header "Authorization: Bearer $TOKEN" --method tools/list
+```
+
+Any MCP client that can send this header works the same way. The `run_id` that each tool asks for is the end of the room's link. [How it works](docs/architecture.md#the-mcp-server).
 
 ## Read more
 

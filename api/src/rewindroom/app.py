@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from starlette.routing import Route
 
 from rewindroom.agent.llm import ChatModel, OpenAICompatibleModel
 from rewindroom.agent.runner import Runner, open_checkpointer
@@ -18,6 +19,7 @@ from rewindroom.config import Settings
 from rewindroom.db import migrate, open_pool
 from rewindroom.ledger import Ledger
 from rewindroom.live import Hub, RoomMessage
+from rewindroom.mcp import McpEndpoint, open_mcp
 from rewindroom.problems import STATUS, FieldProblem, InvalidInput, Problem, ProblemError
 from rewindroom.routes import router
 
@@ -48,7 +50,8 @@ def create_app(settings: Settings | None = None, *, model: ChatModel | None = No
             )
             await ledger.pause_abandoned_runs()
             try:
-                yield
+                async with open_mcp(ledger, settings.allowed_origins) as app.state.mcp:
+                    yield
             finally:
                 await runner.close()
                 if own_model:
@@ -88,6 +91,7 @@ def create_app(settings: Settings | None = None, *, model: ChatModel | None = No
         """What the server sends on `/v1/runs/{run_id}/ws`."""
 
     app.include_router(router)
+    app.router.routes.append(Route("/mcp", McpEndpoint()))
     return app
 
 

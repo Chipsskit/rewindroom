@@ -223,6 +223,25 @@ Every error is one Pydantic union, told apart by `code`. FastAPI writes it into 
 
 `/healthz` leaves the database alone because Render calls it all the time. Otherwise Neon could never sleep, and its free compute hours would run out.
 
+## The MCP server
+
+`/mcp` offers the ledger to other people's AI tools, over the Model Context Protocol in its version of 28 July 2026. The code is [mcp.py](../api/src/rewindroom/mcp.py), on the official Python SDK.
+
+| Tool | Role | Does |
+| --- | --- | --- |
+| `find_suspects` | any | One check over the whole ledger |
+| `read_loan` | any | One loan, with its version |
+| `correct_field` | operator | Changes one field |
+| `merge_duplicate` | operator | Closes a second copy of a loan |
+
+- **No session.** Each call is one POST that says everything: who asks (the same signed token as the page), which run (`run_id`), and for a write, which version of the loan it has read. Clients of the older protocol versions work too.
+- **A write is an edit of the signed-in person.** It takes the same path as a correction on the page: same lock, same version check, one `corrected` event with `through: "mcp"` and the reason. The room sees it live, the agent leaves the loan alone, and it can be rewound.
+- **Same rules as the agent.** Both use the functions in [tools.py](../api/src/rewindroom/agent/tools.py) to find unusual loans and to judge a merge.
+- **Refusals are answers.** A conflict, a missing role or a bad value comes back as a tool result marked `isError`, so the AI can read it and try something else. A missing or expired token is a 401.
+- **Limits.** 120 calls a minute for each person, 64 kB a request, and no calls from web pages of other origins.
+
+**Not there:** the MCP way of signing in with OAuth. A client must be able to send a header, and the token lasts two hours. There is also no tool that lists runs, because the run's id is what keeps rooms apart. Starting, pausing and rewinding stay with the page.
+
 ## The browser
 
 ```mermaid
@@ -265,6 +284,7 @@ The API also has its own daily limit on runs, and at most 3 run at the same time
 | Level | What it proves |
 | --- | --- |
 | pytest, no database | Tools, seed, model client, scoring |
+| pytest over HTTP | The official MCP client against a real server: tools, roles, conflicts, limits, and the protocol's refusals |
 | pytest with Postgres | The agent with a stand-in model and real checkpoints, write path, rewind hashes, conflicts, every role on every command, simultaneous writers, reconnect without loss or duplicates |
 | Vitest | `applyEvent` against the shared history, reconnecting, grid, forms after a conflict, error handling |
 | Playwright | Real API, real Postgres, scripted model. A cut connection that catches up. axe finds no accessibility problems on the pages it checks. **One test drives an Operator in Chromium and a Viewer in Firefox** through run, pause, correct, resume and rewind |
@@ -321,4 +341,4 @@ Each ends with green CI and its docs: study guide and decisions.
 3. **Room (built).** WebSocket, grid, timeline, presence, controls, two-browser test.
 4. **First screen (built) and launch (open).** Recorded run, wake-up, quota fallback, measurements, README. Deploying waits for a yes.
 
-Version 2, after launch: MCP server, then Langfuse tracing.
+Version 2, after launch: MCP server (built), then Langfuse tracing.

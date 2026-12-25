@@ -1,6 +1,6 @@
 # Study guide
 
-What each idea is, where it is in this code, and how to check that you understood it. It grows with each milestone. MCP comes with version 2.
+What each idea is, where it is in this code, and how to check that you understood it. It grows with each milestone.
 
 ## 1. Event sourcing
 
@@ -160,3 +160,21 @@ Both arrive as status 429. A limit per minute goes away by waiting, so the clien
 **Check yourself.** Why is it safe to repeat the question "are you awake?" but not "start a run"? *Asking changes nothing, however often it is done. This is called **idempotent**. A start that seemed to fail may have worked, and a second one would use quota again.*
 
 **Measuring it honestly.** A fast computer on fast internet says little. The script slows down the processor and the line, empties the cache each time, and takes the median of 10 visits. The conditions are saved next to the number.
+
+## 17. MCP, tools for any AI
+
+**The problem.** Ten AI apps and ten systems would need a hundred connections, each written by hand.
+
+**The idea.** The Model Context Protocol is one agreed way for a server to say "these are my tools, and this is what they take" and for an AI app to call them. Each side is written once.
+
+**What changed in July 2026.** Before, a client first said hello (`initialize`) and got a session id, and the server had to remember it. Now each request stands alone: the protocol version, the client and the tool are all in it. This is **stateless**. Any server can answer any request, and a restart loses nothing.
+
+**So where does the state go?** Into plain arguments. `run_id` says which room, `expected_version` says what the caller has seen. The specification calls such an argument a **handle**.
+
+**Here.** [mcp.py](../api/src/rewindroom/mcp.py) has four short functions. The SDK turns their types into the description that the AI reads.
+
+**A tool error is not a protocol error.** "Kabir changed this loan first" goes back as a normal result with `isError`, because the model can do something about it. A wrong version header is refused with status 400, because the client program has to be fixed.
+
+**Check yourself.** The server is stateless, yet it has a database full of runs. Is that a contradiction? *No. Stateless means that the connection remembers nothing between two calls. The data itself is still kept.*
+
+**Check yourself.** Why check a merge again under the lock, when the tool has just checked it? *Between the check and the write, somebody else can write. This is called **check, then act**, and it is only safe if both happen under the same lock.*

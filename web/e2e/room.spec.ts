@@ -115,6 +115,10 @@ test('no known accessibility problems on the pages and in the dialogs', async ({
     expect(violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)])).toEqual([])
   }
   await asha.page.goto('/')
+  await expect(asha.timeline).toContainText('Started the run')
+  await check()
+  await asha.button('Run live').click()
+  await expect(asha.page.getByText('Choose who you are')).toBeVisible()
   await check()
   await asha.startRun()
   await asha.setOutstanding('LN-0002', '10')

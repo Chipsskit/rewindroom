@@ -129,3 +129,21 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 **D51. Nothing is chosen in advance in the conflict dialog.** Either choice loses something, so a person has to pick. *Cost:* one more click for each loan.
 
 **D52. The run stores the name of its model, and the screen shows it.** `make demo` works without a key, and a scripted agent must never look like an AI.
+
+## Milestone 4
+
+**D53. The first screen is the product playing saved events.** It uses the same reducer, timeline and table as a live room, so a visitor can open any step and look at the ledger there. *Cost:* the ledger of 2,000 loans has to be loaded, about 70 kB compressed. *Rejected:* a video, which nobody can touch, and a second small demo, which would drift away from the real thing.
+
+**D54. A script plays the people in the recording, and the label says so.** The agent's part is not scripted. *Rejected:* recording it by hand, which nobody could repeat after a change.
+
+**D55. The recording showed a mistake of the agent, and that was fixed.** Asha's correction arrived while the agent was about to correct LN-1169. The agent was told about her edit but not that its own step had been dropped, so it forgot that loan. Only the rewind brought it back. Now it hears which call was not run. In the next recording it corrected LN-1169 right after the pause. *Limits:* seen once before and once after. The eval gate only covers runs without people.
+
+**D56. The page does not wake the server until somebody presses "Run live".** *Why:* RewindRoom shares its free server hours with FaultNote. *Cost:* the first live visitor waits about a minute.
+
+**D57. One question wakes the server, and everything else waits for its answer.** Signing in and starting a run share one repeated request to `/healthz`. So visitors can choose an account at once and are signed in when the server is up. *Rejected:* repeating the start of a run itself, which could start two.
+
+**D58. Without quota, the page goes back to the recording and starts it again.** In a live room that runs out in the middle, a button leads there, because the room itself is still worth looking at.
+
+**D59. Playback can be stopped.** Things that move by themselves for more than five seconds need a way to stop them (WCAG 2.2.2). The button says "Stop playback", because "Pause" already means the agent.
+
+**D60. Two measurements with their limits written in the result file.** The delay between two browsers is measured on one computer, so both use the same clock. *Rejected:* comparing the server's time with the browser's time across machines, where the clocks differ by more than the result.

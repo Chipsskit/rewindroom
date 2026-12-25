@@ -2,7 +2,7 @@
 
 An AI agent repairs a messy, synthetic loan ledger while signed-in people watch. An Operator can pause it, correct it, or rewind the ledger to any earlier step.
 
-**Status:** milestones 1 to 3 are built: ledger, event log, corrections, rewind, sign-in, roles, the agent, live rooms and the screen. The recorded first screen and the launch are still design. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D52).
+**Status:** version 1 is built and tested on one computer. It is not online yet: [launch.md](launch.md) has the steps. Why each choice was made, and what was rejected, is in [decisions.md](decisions.md) (D1 to D60).
 
 ## The one idea to remember
 
@@ -244,13 +244,15 @@ The app and the recorded run are static files on Vercel. They need nothing from 
 
 | Situation | What the visitor sees |
 | --- | --- |
-| First visit | The recorded run plays at once, with its label and capture date |
-| Presses "Run live" | Sign-in with one-click demo accounts, and an honest "Waking the server, about a minute" while the recording goes on |
+| First visit | The recorded run plays at once, with its label and capture date. The page asks the API for nothing |
+| Presses "Run live" | One-click demo accounts, and an honest "Waking the free server" while the recording goes on. A click on an account waits until the server answers |
 | Model quota used up | The API answers `QUOTA_EXHAUSTED`. The page says so and returns to the recorded run, with the same label |
 | Model down or answering nonsense | The run pauses with a reason. It can be resumed or rewound |
 | Connection lost | "Reconnecting", then catch-up without duplicates |
 
 A recorded run is never shown as live.
+
+**What the recording is.** `make capture-run` starts a real run with the real model. A script plays two demo people: Asha pauses and corrects a loan, Kabir pauses and rewinds, and keeps Asha's correction. All events are saved as the server wrote them. The page plays them faster than they happened, and says so. A test replays the file against today's data model, so an outdated recording fails CI.
 
 ## The model
 
@@ -278,11 +280,16 @@ Each comes from a script in this repo, with its date and machine.
 
 **Agent, 25 December 2026, `gemini-3.5-flash-lite`:** 12 of 12 planted errors fixed and no wrong edits on the demo ledger, one run ([result](../api/evals/results/gate.json)). Two practice ledgers gave the same. Three runs are too few for a rate.
 
+**First screen, 25 December 2026:** a visible ledger after 1.5 seconds (median of 10 visits) with no API running, an empty cache, a 4 times slower processor and a simulated slow 4G line ([result](measurements/first-screen.json)). The files came from this computer, so the way to Vercel is not in it.
+
+**Live delay, 25 December 2026:** 15 ms from one person's click to the new entry in another browser window, 21 ms at the 95th percentile, over 40 corrections ([result](measurements/live-delay.json)). Everything ran on one computer. Over the internet, the distance to Singapore comes on top.
+
+Both come from `make measure-web`.
+
 | Still to measure | How |
 | --- | --- |
 | Errors fixed and wrong edits, over 20 runs | `make eval-measure`, with model name and date |
-| Tool call to screen, p50 and p95 | Server and browser on one machine, so both share a clock |
-| First screen with the API unreachable | Playwright against the deployed site, API blocked |
+| First screen and waking time on the live site | After the launch, see [launch.md](launch.md) |
 
 ## What is reused, and what is not
 
@@ -312,6 +319,6 @@ Each ends with green CI and its docs: study guide, interview prep, decisions.
 1. **Ledger (built).** Schema, seed, event log, corrections, rewind with conflicts, sign-in, roles, API tests. No agent, no screen. The hardest part comes first, where it is cheapest to test.
 2. **Agent (built).** Graph, four tools, pause, resume, recovery, eval and gate.
 3. **Room (built).** WebSocket, grid, timeline, presence, controls, two-browser test.
-4. **First screen and launch.** Recorded run, wake-up, quota fallback, measurements, README, deploy (only on your yes).
+4. **First screen (built) and launch (open).** Recorded run, wake-up, quota fallback, measurements, README. Deploying waits for a yes.
 
 Version 2, after launch: MCP server, then Langfuse tracing.

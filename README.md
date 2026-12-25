@@ -2,12 +2,13 @@
 
 **SpendWise is a queue where people decide on claims. RewindRoom is a machine at work: an AI agent repairs a loan ledger live, and people in the room can pause it, correct it, or rewind the data to any earlier step.**
 
-> **Not live yet.** It runs on your computer: the agent (LangGraph), the live room with presence, pause, corrections, and rewind with conflict detection. The recorded first screen and the deployment come next.
+> **Not live yet.** Version 1 is built and runs on your computer. The first screen plays a recorded run, "Run live" opens a room with a LangGraph agent, presence, pause, corrections, and rewind with conflict detection.
 
 **Measured:**
 
 - 100 of 100 random histories on 2,000 loans rewound to the exact ledger ([script](api/scripts/measure_rewind.py), [result](docs/measurements/rewind.json)).
 - The agent fixed 12 of 12 planted errors with no wrong edits, in one recorded run with `gemini-3.5-flash-lite` on 25 December 2026 ([script](api/evals/run.py), [result](api/evals/results/gate.json)). CI replays it.
+- The first screen shows the ledger after 1.5 seconds with no server running, on a simulated slow phone ([script](web/measure/first-screen.measure.ts), [result](docs/measurements/first-screen.json)).
 
 ## Run it
 
@@ -27,6 +28,7 @@ make e2e      # Chromium and Firefox against the real API
 - [Architecture](docs/architecture.md): how pause, rewind and live rooms work
 - [Decisions](docs/decisions.md): each choice, its cost, and what was rejected
 - [Study guide](docs/study-guide.md) and [interview prep](docs/interview-prep.md)
+- [Launch steps](docs/launch.md): what is left before it is online
 - [Research](docs/research.md): why this project
 
 For runs with a real AI, put a model key in `.env` and use `make api` instead of `make demo`. [.env.example](.env.example) lists the names.

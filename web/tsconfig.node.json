@@ -15,5 +15,11 @@
     "noUncheckedIndexedAccess": true,
     "noUnusedLocals": true
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "e2e"]
+  "include": [
+    "vite.config.ts",
+    "playwright.config.ts",
+    "playwright.measure.config.ts",
+    "e2e",
+    "measure"
+  ]
 }

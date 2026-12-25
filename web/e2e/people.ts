@@ -26,8 +26,10 @@ export class Person {
 
   async startRun() {
     await this.page.goto('/')
+    await this.button('Run live').click()
     await this.signIn('Asha')
     await this.page.getByRole('button', { name: 'Start run' }).click()
+    await this.page.waitForURL(/run=/) // the recording has a timeline too
     await expect(this.timeline).toContainText('Started the run')
     return this.page.url()
   }

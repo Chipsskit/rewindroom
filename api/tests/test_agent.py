@@ -161,6 +161,9 @@ async def test_a_correction_makes_the_agent_decide_again_and_is_respected(live: 
         await live.resume()
 
     assert f"A person edited these loans: {loan_id}." in live.model.requests[3][-1]["content"]
+    assert "Your next call, correct_field with" in live.model.requests[3][-1]["content"]
+    told = [m for request in live.model.requests[4:] for m in request[-1:] if "Your next call" in m["content"]]
+    assert told == [], "it is said once, and after that it is only history"
     rows = {row.loan.loan_id: row.loan for row in (await live.ledger.get_run(live.run_id)).rows}
     assert (rows[loan_id].currency, rows[loan_id].outstanding_minor) == ("EUR", 5)
     assert all(step.arguments.get("loan_id") != loan_id for step in await live.steps())

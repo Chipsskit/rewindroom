@@ -148,3 +148,15 @@ Both arrive as status 429. A limit per minute goes away by waiting, so the clien
 2,000 rows with 9 cells are 18,000 elements, and the browser has to lay out all of them. So only the rows near the screen are drawn, plus two empty rows that are as tall as everything left out. The scrollbar is right, and it is still a real `<table>`, so screen readers can use it. `aria-rowcount` tells them the real length.
 
 **What it costs:** the browser's own search (Ctrl+F) finds only drawn rows. That is why the page has its own search field.
+
+## 16. A fast first screen on a slow, free server
+
+**The problem.** Render's free server sleeps after 15 minutes without visitors and needs about a minute to wake. A recruiter gives a page a few seconds.
+
+**The idea.** Split what has to be live from what does not. Static files sit on a CDN that never sleeps, so the first screen uses only those. The server is needed only when somebody wants to act.
+
+**Here.** [recording.ts](../web/src/recording/recording.ts) loads one file with the starting ledger and all events. [usePlayback.ts](../web/src/recording/usePlayback.ts) gives them one by one to `applyEvent`, the same function a live room uses. This is a gift of event sourcing: whoever has the events can show the past.
+
+**Check yourself.** Why is it safe to repeat the question "are you awake?" but not "start a run"? *Asking changes nothing, however often it is done. This is called **idempotent**. A start that seemed to fail may have worked, and a second one would use quota again.*
+
+**Measuring it honestly.** A fast computer on fast internet says little. The script slows down the processor and the line, empties the cache each time, and takes the median of 10 visits. The conditions are saved next to the number.

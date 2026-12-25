@@ -1,6 +1,7 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, unwrap } from '@/api/client.ts'
 import { Alert } from '@/ui/Alert.tsx'
+import { serverIsAwake } from './server.ts'
 import { signInAs } from './session.ts'
 
 /** Public on purpose. The accounts guard nothing but synthetic data, and the API says the same. */
@@ -13,13 +14,16 @@ const ACCOUNTS = [
 ]
 
 export function SignIn() {
+  const queryClient = useQueryClient()
   const signIn = useMutation({
-    mutationFn: (name: string) =>
-      unwrap(
+    mutationFn: async (name: string) => {
+      await queryClient.fetchQuery(serverIsAwake)
+      return unwrap(
         api.POST('/v1/sessions', {
           body: { email: `${name.toLowerCase()}@demo.example`, password: PASSWORD },
         }),
-      ),
+      )
+    },
     onSuccess: signInAs,
   })
 
@@ -46,11 +50,7 @@ export function SignIn() {
           </li>
         ))}
       </ul>
-      {signIn.isPending && (
-        <output className="text-soft">
-          Signing in. If the free server was asleep, this takes about a minute.
-        </output>
-      )}
+      {signIn.isPending && <output className="text-soft">Signing in as {signIn.variables}</output>}
       {signIn.isError && <Alert>{signIn.error.message}</Alert>}
     </section>
   )

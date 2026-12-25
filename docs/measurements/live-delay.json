@@ -1,0 +1,10 @@
+{
+  "what": "From the click on \"Save correction\" to the new entry in another browser window",
+  "conditions": "Browsers, API and Postgres on one computer, so without the internet in between",
+  "times": 40,
+  "median_ms": 15,
+  "p95_ms": 21,
+  "slowest_ms": 32,
+  "measured_on": "2026-12-25",
+  "machine": "darwin arm64"
+}

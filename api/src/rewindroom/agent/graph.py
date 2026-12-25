@@ -43,6 +43,7 @@ class State(TypedDict, total=False):
     proposal: Proposal | None
     step_id: str | None  # the last finished step
     heard_seq: int  # the newest event the agent knows about
+    dropped: str | None  # a tool call that was about to run when a person changed the ledger
     finished: Literal["done", "step_limit"] | None
     summary: str
 
@@ -54,25 +55,26 @@ def build_graph(ledger: Ledger, model: ChatModel, checkpointer: BaseCheckpointSa
         run_id = _run_id(config)
         events = await ledger.get_events(run_id, state["heard_seq"])
         news = write_news(events, await ledger.get_person_edits(run_id, state["heard_seq"]))
+        if dropped := state.get("dropped"):
+            news = f"{news or ''}\n{dropped}".strip()
         new: list[Message] = [{"role": "user", "content": news}] if news else []
-        heard = events[-1].seq if events else state["heard_seq"]
+        known: State = {"messages": new, "heard_seq": events[-1].seq if events else state["heard_seq"], "dropped": None}
         if await ledger.count_steps(run_id) >= max_steps:
             summary = f"Stopped after {max_steps} steps, the limit for one run."
-            return {"messages": new, "heard_seq": heard, "proposal": None, "finished": "step_limit", "summary": summary}
+            return {**known, "proposal": None, "finished": "step_limit", "summary": summary}
 
         system: Message = {"role": "system", "content": PROMPT}
         reply = await model.complete([system, *state["messages"], *new], tools)
         if not reply.tool_calls:
             return {
-                "messages": new,
-                "heard_seq": heard,
+                **known,
                 "proposal": None,
                 "finished": "done",
                 "summary": reply.text.strip() or "The agent finished without a summary.",
             }
         # One step is one tool call, so one step can be undone. Further calls are dropped, and asked for again.
         call = reply.tool_calls[0]
-        return {"messages": new, "heard_seq": heard, "proposal": _propose(reply.text, call), "finished": None}
+        return {**known, "proposal": _propose(reply.text, call), "finished": None}
 
     async def gate(state: State, config: RunnableConfig) -> Command[Literal["act", "decide"]]:
         run_id = _run_id(config)
@@ -80,7 +82,7 @@ def build_graph(ledger: Ledger, model: ChatModel, checkpointer: BaseCheckpointSa
             interrupt("paused")
         # The proposal was made for a ledger that a person has changed since. Decide again.
         if people_acted(await ledger.get_events(run_id, state["heard_seq"])):
-            return Command(goto="decide", update={"proposal": None})
+            return Command(goto="decide", update={"proposal": None, "dropped": _dropped(state["proposal"])})
         return Command(goto="act")
 
     async def act(state: State, config: RunnableConfig) -> State:
@@ -112,6 +114,16 @@ def remember(proposal: Proposal, event: StepFinished) -> State:
     """The agent's memory of one finished step."""
     answer: Message = {"role": "tool", "tool_call_id": proposal["call_id"], "content": event.result}
     return {"messages": [proposal["call"], answer], "proposal": None, "step_id": proposal["step_id"]}
+
+
+def _dropped(proposal: Proposal | None) -> str | None:
+    """Without this, the model believes the step was done, or forgets it and the rest of its list."""
+    if proposal is None:
+        return None
+    return (
+        f"Your next call, {proposal['tool']} with {proposal['arguments']}, was not run, because the ledger had "
+        "changed. If it is still right, make it again now. Then go on with the list you were working on."
+    )
 
 
 def _run_id(config: RunnableConfig) -> UUID:

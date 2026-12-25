@@ -29,6 +29,9 @@ const day = new Intl.DateTimeFormat('en-GB', {
 /** A date without a time belongs to no time zone, so it is read and shown in the same one. */
 export const formatDate = (iso: string) => day.format(new Date(`${iso}T00:00:00Z`))
 
+const longDay = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long' })
+export const formatLongDate = (iso: string) => longDay.format(new Date(iso))
+
 const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium' })
 export const formatTime = (iso: string) => clock.format(new Date(iso))
 

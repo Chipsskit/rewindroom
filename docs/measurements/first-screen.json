@@ -1,0 +1,11 @@
+{
+  "what": "From opening the address to a visible ledger, with no API running",
+  "conditions": "Empty cache, 4 times slower processor, 1.6 Mbit/s with 150 ms delay, local server",
+  "kilobytes_loaded": 196,
+  "times": 10,
+  "median_ms": 1492,
+  "p95_ms": 1503,
+  "slowest_ms": 1503,
+  "measured_on": "2026-12-25",
+  "machine": "darwin arm64"
+}

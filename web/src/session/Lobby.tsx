@@ -1,16 +1,30 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { api, unwrap } from '@/api/client.ts'
+import { api, ApiError, unwrap } from '@/api/client.ts'
 import type { User } from '@/api/types.ts'
 import { Alert } from '@/ui/Alert.tsx'
 import { Button } from '@/ui/Button.tsx'
-import { findRunId, goToRun } from './address.ts'
+import { findRunId, goToRun } from '@/app/address.ts'
+import { serverIsAwake } from './server.ts'
 
 /** Signed in, but not in a room yet. */
-export function Lobby({ user }: { user: User }) {
+interface Props {
+  user: User
+  onNoQuota: (message: string) => void
+}
+
+export function Lobby({ user, onNoQuota }: Props) {
+  const queryClient = useQueryClient()
   const start = useMutation({
-    mutationFn: () => unwrap(api.POST('/v1/runs')),
+    mutationFn: async () => {
+      await queryClient.fetchQuery(serverIsAwake)
+      return unwrap(api.POST('/v1/runs'))
+    },
     onSuccess: ({ id }) => goToRun(id),
+    onError: (error) => {
+      if (error instanceof ApiError && error.problem.code === 'QUOTA_EXHAUSTED')
+        onNoQuota(error.message)
+    },
   })
   const [link, setLink] = useState('')
   const [isWrong, setIsWrong] = useState(false)

@@ -1,46 +1,41 @@
-import type { ReactNode } from 'react'
+import { RecordedPage } from '@/recording/RecordedPage.tsx'
 import { RoomPage } from '@/room/RoomPage.tsx'
-import { signOut, useSession } from '@/session/session.ts'
+import { ServerStatus } from '@/session/GoLive.tsx'
+import { useSession } from '@/session/session.ts'
 import { SignIn } from '@/session/SignIn.tsx'
-import { useRunId } from './address.ts'
-import { Lobby } from './Lobby.tsx'
+import { goToRun, useRunId } from './address.ts'
 
 export function App() {
   const session = useSession()
   const runId = useRunId()
 
-  if (session && runId) return <RoomPage key={runId} runId={runId} session={session} />
-
-  return (
-    <Entrance>
-      {session ? (
-        <>
-          <p className="mb-6">
-            You are {session.user.name}.{' '}
-            <button type="button" onClick={signOut} className="underline underline-offset-4">
-              Switch account
-            </button>
-          </p>
-          <Lobby user={session.user} />
-        </>
-      ) : (
-        <SignIn />
-      )}
-    </Entrance>
-  )
+  if (!runId) return <RecordedPage />
+  if (!session) return <Invitation />
+  return <RoomPage key={runId} runId={runId} session={session} />
 }
 
-function Entrance({ children }: { children: ReactNode }) {
+/** Somebody opened a room link and is not signed in yet. */
+function Invitation() {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 sm:py-16">
-      <h1 className="text-4xl font-bold tracking-tight">RewindRoom</h1>
-      <p className="mt-3 mb-10 max-w-prose text-lg text-soft">
-        An agent repairs a loan ledger while you watch. Pause it, correct it, or rewind the data to
-        any earlier step.
-      </p>
-      {children}
-      <p className="mt-12 border-t border-rule pt-4 text-soft">
-        All loans are synthetic. Runs are deleted after a day.
+    <main className="mx-auto grid max-w-2xl gap-6 px-4 py-10 sm:py-16">
+      <div>
+        <h1 className="text-3xl font-bold">Join a live room</h1>
+        <p className="mt-2 max-w-prose text-lg text-soft">
+          In RewindRoom, an AI agent repairs a loan ledger while people watch, correct it, and
+          rewind it.
+        </p>
+      </div>
+      <ServerStatus />
+      <SignIn />
+      <p className="border-t border-rule pt-4 text-soft">
+        All loans are synthetic. Runs are deleted after a day.{' '}
+        <button
+          type="button"
+          onClick={() => goToRun(null)}
+          className="text-ink underline underline-offset-4"
+        >
+          Watch the recorded run instead
+        </button>
       </p>
     </main>
   )

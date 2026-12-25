@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db api web types check check-api check-web e2e demo shared-history measure-rewind eval-record eval-measure eval-gate
+.PHONY: help setup db api web types check check-api check-web e2e demo shared-history measure-rewind eval-record eval-measure eval-gate capture-run measure-web
 
 help:      ## Show the commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 18
@@ -49,6 +49,12 @@ eval-measure: db ## Run the agent 20 times with the model from .env, for publish
 
 eval-gate: db ## Replay the saved answers. Fails when the agent got worse. No key needed
 	cd api && uv run python -m evals.run gate
+
+capture-run: db ## Record the run of the first screen with the model from .env
+	cd api && uv run python -m evals.capture
+
+measure-web: db ## Time the first screen, and a correction on its way to another browser
+	cd web && npx playwright test -c playwright.measure.config.ts
 
 e2e: db    ## Browser tests against the real API and the built page
 	cd web && npm run e2e

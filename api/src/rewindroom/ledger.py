@@ -16,6 +16,7 @@ from psycopg.types.json import Jsonb
 
 from rewindroom.db import Conn, Pool
 from rewindroom.models import (
+    Corrected,
     CorrectionRequest,
     Event,
     LedgerRow,
@@ -58,6 +59,10 @@ class PersonEditedError(Exception):
     """The agent tried to change a row that holds a person's edit."""
 
 
+class MergeTargetClosedError(Exception):
+    """The loan that should stay is itself merged into another one."""
+
+
 @dataclass(frozen=True)
 class Merge:
     """Closes a duplicate loan and links it to the one that stays."""
@@ -69,7 +74,7 @@ class Merge:
 
 
 @dataclass(frozen=True)
-class AgentWrite:
+class RowWrite:
     loan_id: str
     expected_version: int
     patch: LoanPatch | Merge
@@ -168,16 +173,28 @@ class Ledger:
         return run_id
 
     async def correct(self, run_id: UUID, user: User, request: CorrectionRequest) -> Event:
-        """A person changes one loan. Allowed at any time, also while the agent works."""
+        """A person changes one loan on the page."""
+        return await self.edit(run_id, user, RowWrite(request.loan_id, request.expected_version, request.patch))
+
+    async def edit(
+        self, run_id: UUID, user: User, write: RowWrite, *, through: Literal["mcp"] | None = None, reason: str = ""
+    ) -> Corrected:
+        """A person changes one loan, with their own hands or `through` a tool. Allowed also while the agent works."""
         async with self._writing(run_id) as (conn, run):
-            row = await _row(conn, run_id, request.loan_id)
-            await _check_version(conn, run_id, row, request.expected_version)
-            loan = request.patch.apply(row.loan)
+            row = await _row(conn, run_id, write.loan_id)
+            await _check_version(conn, run_id, row, write.expected_version)
+            await _check_target(conn, run_id, write)
+            loan = write.patch.apply(row.loan)
             if loan == row.loan:
                 raise ProblemError(InvalidInput(message="The loan already has these values."))
             seq = run["head_seq"] + 1
             change = await _write(conn, run_id, row, loan, person_seq=seq)
-            return await _append(conn, run, "corrected", {"changes": [change]}, actor_id=user.id)
+            payload: dict[str, Any] = {"changes": [change]}
+            if through:
+                payload |= {"through": through, "reason": reason}
+            event = await _append(conn, run, "corrected", payload, actor_id=user.id)
+        assert isinstance(event, Corrected)
+        return event
 
     async def record_step(
         self,
@@ -187,7 +204,7 @@ class Ledger:
         tool: str,
         arguments: dict[str, Any],
         result: str,
-        writes: Sequence[AgentWrite] = (),
+        writes: Sequence[RowWrite] = (),
     ) -> StepFinished:
         """The agent finished one tool call. Calling it again with the same `step_id` changes nothing."""
         async with self._writing(run_id) as (conn, run):
@@ -202,6 +219,7 @@ class Ledger:
                 if row.person_seq is not None:
                     raise PersonEditedError(write.loan_id)
                 await _check_version(conn, run_id, row, write.expected_version)
+                await _check_target(conn, run_id, write)
                 changes.append(await _write(conn, run_id, row, write.patch.apply(row.loan), person_seq=None))
             payload = {"tool": tool, "arguments": arguments, "result": result, "changes": changes}
             event = await _append(conn, run, "step_finished", payload, step_id=step_id, agent_step_id=step_id)
@@ -357,6 +375,12 @@ async def _row(conn: Conn, run_id: UUID, loan_id: str) -> LedgerRow:
     if loan_id not in rows:
         raise ProblemError(NotFound(message=f"There is no loan {loan_id}."))
     return rows[loan_id]
+
+
+async def _check_target(conn: Conn, run_id: UUID, write: RowWrite) -> None:
+    """Asked under the lock. Otherwise two merges at the same moment, A into B and B into A, would close both."""
+    if isinstance(write.patch, Merge) and (await _row(conn, run_id, write.patch.into)).loan.status != "active":
+        raise MergeTargetClosedError(write.patch.into)
 
 
 async def _check_version(conn: Conn, run_id: UUID, row: LedgerRow, expected: int) -> None:

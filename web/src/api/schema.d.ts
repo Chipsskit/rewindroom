@@ -238,6 +238,16 @@ export interface components {
             type: "corrected";
             /** Changes */
             changes: components["schemas"]["RowChange"][];
+            /**
+             * Through
+             * @description Set when a person's own AI tool did it.
+             */
+            through?: "mcp" | null;
+            /**
+             * Reason
+             * @description The evidence. Only AI tools have to give one.
+             */
+            reason?: string | null;
         };
         /** CorrectionRequest */
         CorrectionRequest: {

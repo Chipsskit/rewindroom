@@ -159,3 +159,17 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 **D64. The live site has its own test command, started by hand.** `make e2e-live` runs the browser tests against the real page, API and model. It is not in CI, because each start uses two of the day's five live runs and depends on a free model's limits.
 
 **D65. The page works out by itself that the model is slow.** One live step took 44 seconds, and the page only said that the agent was at work. Now it says it is waiting for the AI model when the room is connected, the run is going and no step has arrived for 6 seconds. A normal step takes about 2. *Rejected:* a "waiting" event from the server. It would put something in the event log that did not change the ledger. *Cost:* the page infers the reason, it does not know it.
+
+## Version 2: MCP server
+
+**D66. The MCP server lives inside the API.** Its writes go through the same ledger service and the same room hub, so they appear live and obey the same lock. *Rejected:* a separate program that calls the API. It would be one more thing to host and sign in to. *Cost:* the API now depends on the MCP SDK.
+
+**D67. What an AI tool writes counts as an edit of its person.** The event is `corrected`, in that person's name, marked "Through an AI tool (MCP)" and with the reason. *Why:* somebody has to answer for a change, and the role is that person's. *Rejected:* recording it as a step of the agent. The agent's memory after a rewind is found through its steps, and a foreign one would break that. *Cost:* the room's agent treats these loans as settled by a person, although an AI chose the value.
+
+**D68. Every write must name the version it has read.** The room's agent does not need this, because its tool call reads and writes in one go. An outside AI may think for minutes between the two. *Cost:* one more argument that a model can get wrong. Then it is refused, not applied.
+
+**D69. The page's token, not OAuth.** MCP describes a full OAuth sign-in. The demo accounts and their passwords are public, so it would protect nothing here. *Cost:* clients that only support OAuth cannot connect, and a token has to be renewed after two hours. For real accounts this would have to change.
+
+**D70. A merge checks its target under the lock.** While testing two AI tools at once, one merged loan A into B and the other B into A at the same moment. Both succeeded and both loans were closed, so the debt was gone. The rule was only checked before the lock. Now the ledger itself refuses to merge into a closed loan, for the room's agent too, and a test sends both merges together.
+
+**D71. The limit on calls is kept in memory.** 120 a minute for each person. *Why:* the specification asks for one, and there is only one process. *Cost:* a restart forgets the count, and visitors who share a demo account share its limit.

@@ -1,15 +1,17 @@
 """The promises of docs/architecture.md, checked against a real Postgres."""
 
 import asyncio
+import json
 import random
 from uuid import uuid4
 
 import psycopg
 import pytest
 
+from rewindroom.agent.tools import use_tool
 from rewindroom.db import Pool
-from rewindroom.ledger import PersonEditedError, ledger_hash
-from rewindroom.models import CorrectionRequest, LedgerRow, LoanPatch, RewindRequest, changes_of
+from rewindroom.ledger import MergeTargetClosedError, PersonEditedError, ledger_hash
+from rewindroom.models import CorrectionRequest, LedgerRow, LoanPatch, RewindRequest, RunView, changes_of
 from rewindroom.problems import (
     InvalidInput,
     ProblemError,
@@ -292,3 +294,27 @@ async def test_the_database_itself_refuses_a_second_event_with_the_same_number(r
             await conn.execute(
                 "INSERT INTO events (run_id, seq, type, payload) VALUES (%s, 1, 'corrected', '{}')", (room.run_id,)
             )
+
+
+async def test_a_loan_cannot_be_merged_into_one_that_is_closed(room: Room) -> None:
+    await room.agent(A, merge_into=B)
+    with pytest.raises(MergeTargetClosedError):
+        await room.agent(B, merge_into=A)
+    assert (await room.rows())[B].loan.status == "active"
+
+
+async def test_the_agent_hears_that_somebody_else_merged_the_loan_first(
+    room: Room, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    duplicate, keep = next((i, a["merged_into"]) for i, a in SMALL.answers.items() if "merged_into" in a)
+    before = await room.ledger.get_run(room.run_id)
+    await room.agent(keep, merge_into=duplicate)
+    await room.set_status("running")
+
+    async def old_view(_: object) -> RunView:
+        return before
+
+    monkeypatch.setattr(room.ledger, "get_run", old_view)
+    call = {"keep_id": keep, "duplicate_id": duplicate, "reason": "The same loan twice."}
+    step = await use_tool(room.ledger, room.run_id, uuid4(), "merge_duplicate", json.dumps(call))
+    assert (step.changes, step.result) == ([], f"Refused: {keep} was just merged into another loan.")

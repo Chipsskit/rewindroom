@@ -36,3 +36,11 @@ test('checks, refusals and calls that make no sense', () => {
   expect(describeCall('read_loan', { loan_id: 7 })).toBe('Read ?')
   expect(describeCall('drop_table', {})).toBe('Call drop_table')
 })
+
+test("an edit by a person's own AI tool says so, and why", () => {
+  const edit = (history.events as RoomEvent[]).find((event) => event.type === 'corrected')
+  if (!edit) throw new Error('The history has no correction')
+  const { who, details } = describeEvent({ ...edit, through: 'mcp', reason: 'The note says so.' })
+  expect(who).toBe(edit.actor?.name)
+  expect(details.slice(-2)).toEqual(['Why: The note says so.', 'Through an AI tool (MCP)'])
+})

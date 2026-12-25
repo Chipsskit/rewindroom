@@ -97,7 +97,11 @@ export function describe(event: RoomEvent): Description {
         kind: 'person',
         who,
         title: `Corrected ${event.changes.map(({ after }) => after.loan.loan_id).join(', ')}`,
-        details: event.changes.flatMap(describeChange),
+        details: [
+          ...event.changes.flatMap(describeChange),
+          ...(event.reason ? [`Why: ${event.reason}`] : []),
+          ...(event.through ? ['Through an AI tool (MCP)'] : []),
+        ],
       }
     case 'rewound':
       return {

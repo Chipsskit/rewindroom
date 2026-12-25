@@ -27,7 +27,7 @@ Live since 25 December 2026 at `https://rewindroom-api.onrender.com`, the addres
 
 How it was set up:
 
-1. New, Blueprint, choose this repository. Render reads `render.yaml`.
+1. New, Blueprint, choose this repository. Render reads `render.yaml`. Since the move to the public repository, the service is connected to it directly and not through the Blueprint, so a change to `render.yaml` must also be made in the service's settings.
 2. Fill in the values it asks for. The names are explained in [.env.example](../.env.example).
    - `REWINDROOM_ALLOWED_ORIGINS`: the page's address as a JSON list, for example `["https://rewindroom.vercel.app"]`, without a slash at the end.
 3. Open `/healthz` on the new address. It answers `{"status":"ok"}`.
@@ -52,7 +52,7 @@ How it was set up:
 - [ ] The same with a real phone.
 - [x] The browser's console shows no blocked requests, only the 409 that asks what to keep.
 - [x] The live address stands first in the README.
-- [ ] `noindex` is removed from `index.html` if search engines may list the page.
+- [x] `noindex` is removed from `index.html`, so search engines may list the page.
 
 ## Going back
 

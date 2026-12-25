@@ -30,9 +30,8 @@ make e2e-live # the same against the live site, uses two of the day's live runs
 
 - [Architecture](docs/architecture.md): how pause, rewind and live rooms work
 - [Decisions](docs/decisions.md): each choice, its cost, and what was rejected
-- [Study guide](docs/study-guide.md) and [interview prep](docs/interview-prep.md)
+- [Study guide](docs/study-guide.md): the ideas behind it, explained simply
 - [Launch](docs/launch.md): how it went online, what was checked, how to go back
-- [Research](docs/research.md): why this project
 
 For runs with a real AI, put a model key in `.env` and use `make api` instead of `make demo`. [.env.example](.env.example) lists the names.
 

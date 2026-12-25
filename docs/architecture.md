@@ -314,7 +314,7 @@ Both come from `make measure-web`.
 
 ## Milestones
 
-Each ends with green CI and its docs: study guide, interview prep, decisions.
+Each ends with green CI and its docs: study guide and decisions.
 
 1. **Ledger (built).** Schema, seed, event log, corrections, rewind with conflicts, sign-in, roles, API tests. No agent, no screen. The hardest part comes first, where it is cheapest to test.
 2. **Agent (built).** Graph, four tools, pause, resume, recovery, eval and gate.

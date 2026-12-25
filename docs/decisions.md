@@ -8,7 +8,7 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 | --- | --- | --- |
 | **Keep the name RewindRoom?** | No well-known software product has it. But **rewindroom.app** is an active clip channel called "Rewind Room", @rewindroom on TikTok and YouTube, which says it plans to sell its clipping tool as a subscription. rewindroom.com has been registered since 2024 and showed no page. rewind-room.com is an unrelated 1998-bedroom site. The names are free on npm and PyPI. This was a web search, not a trademark check. Recommendation: fine for a portfolio project in a different field, but searches will show theirs too | Making the repo public or deploying |
 
-**A related product to know about:** Rubrik sells "Agent Rewind" (August 2025), which undoes AI agents' changes in company systems. So the README must not say or suggest that undoing an agent is a new idea. It helps in interviews: a large vendor sells a product for this problem. RewindRoom shows how such an undo works inside one app, live and with several people.
+**A related product to know about:** Rubrik sells "Agent Rewind" (August 2025), which undoes AI agents' changes in company systems. So the README must not say or suggest that undoing an agent is a new idea. A large vendor sells a product for this problem. RewindRoom shows how such an undo works inside one app, live and with several people.
 
 ## Data and undo
 
@@ -30,7 +30,7 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 
 **D9. Rewind only when paused or finished.** *Cost:* one more click. *Rejected:* rewinding under a running tool, which adds a race for no gain.
 
-**D10. 2,000 loans, not 200.** Research suggested 200, but 200 rows do not need virtualising, and an interviewer would say so. The agent sees only what its tools return, so the model cost is the same. *Cost:* about 2,000 stored rows for each run, so runs are deleted after 24 hours.
+**D10. 2,000 loans, not 200.** The first plan was 200, but 200 rows do not need virtualising. The agent sees only what its tools return, so the model cost is the same. *Cost:* about 2,000 stored rows for each run, so runs are deleted after 24 hours.
 
 ## Agent
 

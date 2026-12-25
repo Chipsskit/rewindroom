@@ -151,7 +151,7 @@ Both arrive as status 429. A limit per minute goes away by waiting, so the clien
 
 ## 16. A fast first screen on a slow, free server
 
-**The problem.** Render's free server sleeps after 15 minutes without visitors and needs about a minute to wake. A recruiter gives a page a few seconds.
+**The problem.** Render's free server sleeps after 15 minutes without visitors and needs about a minute to wake. A visitor gives a page a few seconds.
 
 **The idea.** Split what has to be live from what does not. Static files sit on a CDN that never sleeps, so the first screen uses only those. The server is needed only when somebody wants to act.
 

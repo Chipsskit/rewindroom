@@ -157,3 +157,5 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 **D63. Tests on Neon use a temporary branch.** A branch is a copy that costs nothing until it changes and is deleted afterwards, so the live database stays clean.
 
 **D64. The live site has its own test command, started by hand.** `make e2e-live` runs the browser tests against the real page, API and model. It is not in CI, because each start uses two of the day's five live runs and depends on a free model's limits.
+
+**D65. The page works out by itself that the model is slow.** One live step took 44 seconds, and the page only said that the agent was at work. Now it says it is waiting for the AI model when the room is connected, the run is going and no step has arrived for 6 seconds. A normal step takes about 2. *Rejected:* a "waiting" event from the server. It would put something in the event log that did not change the ledger. *Cost:* the page infers the reason, it does not know it.

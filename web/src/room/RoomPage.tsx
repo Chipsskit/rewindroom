@@ -83,7 +83,7 @@ function Deck({ state, link, people, user }: RoomProps) {
             Live. {isScripted ? 'Scripted demo agent, no AI' : `Model: ${state.model}`}
           </p>
         </div>
-        <RunStatus state={state} />
+        <RunStatus state={state} isConnected={link === 'live'} />
         {user.role === 'operator' && (
           <div className="flex gap-2">
             {state.status === 'running' ? (

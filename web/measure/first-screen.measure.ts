@@ -18,7 +18,8 @@ const TYPES: Record<string, string> = {
  * From opening the address to a visible ledger with the recording playing. The API does not exist here, as
  * when Render sleeps. Every visit has an empty cache, a slow phone's processor and a slow 4G line.
  */
-test('first screen', async ({ browser }) => {
+test('first screen', async ({ browser, baseURL }, { project }) => {
+  const isLive = project.name === 'measure' // see playwright.live.config.ts
   // Compressed like on Vercel. `vite preview` sends everything uncompressed.
   const files = new Map<string, { type: string; body: Buffer }>()
   const server = createServer((request, response) => {
@@ -38,7 +39,8 @@ test('first screen', async ({ browser }) => {
     response.end(file.body)
   })
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))
-  const address = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`
+  const local = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`
+  const address = isLive && baseURL ? baseURL : local
 
   const visit = async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
@@ -73,6 +75,13 @@ test('first screen', async ({ browser }) => {
   for (let i = 0; i < 10; i++) times.push(await visit())
   server.close()
   const bytes = [...files.values()].reduce((sum, { body }) => sum + body.length, 0)
+  if (isLive) {
+    save('first-screen-live', times, {
+      what: `From opening ${address} to a visible ledger`,
+      conditions: 'Empty cache, 4 times slower processor, 1.6 Mbit/s with 150 ms delay, from India',
+    })
+    return
+  }
   save('first-screen', times, {
     what: 'From opening the address to a visible ledger, with no API running',
     conditions: 'Empty cache, 4 times slower processor, 1.6 Mbit/s with 150 ms delay, local server',

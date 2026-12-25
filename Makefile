@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup db api api-neon web types check check-api check-web e2e demo shared-history measure-rewind eval-record eval-measure eval-gate capture-run measure-web
+.PHONY: help setup db api api-neon web types check check-api check-web e2e e2e-live measure-live demo shared-history measure-rewind eval-record eval-measure eval-gate capture-run measure-web
 
 help:      ## Show the commands
 	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | expand -t 18
@@ -59,6 +59,12 @@ capture-run: db ## Record the run of the first screen with the model from .env
 
 measure-web: db ## Time the first screen, and a correction on its way to another browser
 	cd web && npx playwright test -c playwright.measure.config.ts
+
+e2e-live:  ## Browser tests against the site that is online. Uses two of the day's live runs
+	cd web && npx playwright test -c playwright.live.config.ts --project tests
+
+measure-live: ## Time the first screen of the site that is online. Uses no live run
+	cd web && npx playwright test -c playwright.live.config.ts --project measure
 
 e2e: db    ## Browser tests against the real API and the built page
 	cd web && npm run e2e

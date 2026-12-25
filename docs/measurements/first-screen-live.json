@@ -1,0 +1,10 @@
+{
+  "what": "From opening https://rewindroom.vercel.app to a visible ledger",
+  "conditions": "Empty cache, 4 times slower processor, 1.6 Mbit/s with 150 ms delay, from India",
+  "times": 10,
+  "median_ms": 1727,
+  "p95_ms": 1735,
+  "slowest_ms": 1735,
+  "measured_on": "2026-12-26",
+  "machine": "darwin arm64"
+}

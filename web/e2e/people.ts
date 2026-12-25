@@ -9,8 +9,9 @@ export class Person {
     this.page = page
     page.on('pageerror', (error) => this.errors.push(error.message))
     page.on('console', (message) => {
-      // Chromium logs every refused request. A 409 is how the server asks what to keep.
-      if (message.type() === 'error' && !message.text().includes('409 (Conflict)'))
+      // Chromium logs every refused request. A 409 is how the server asks what to keep. Over HTTP/2 the
+      // message has no "(Conflict)".
+      if (message.type() === 'error' && !message.text().includes('status of 409'))
         this.errors.push(message.text())
     })
   }

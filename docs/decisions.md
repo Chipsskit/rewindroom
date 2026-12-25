@@ -155,3 +155,5 @@ Newest at the bottom. Each says what was chosen, why, and what it costs.
 **D62. Local work stays on Docker, and Neon's address has its own name.** `neon deploy` writes `DATABASE_URL` into `.env`, but the app only reads `REWINDROOM_DATABASE_URL`. So a local test or eval can never reach the live database by accident. *Cost:* one extra command, `make api-neon`.
 
 **D63. Tests on Neon use a temporary branch.** A branch is a copy that costs nothing until it changes and is deleted afterwards, so the live database stays clean.
+
+**D64. The live site has its own test command, started by hand.** `make e2e-live` runs the browser tests against the real page, API and model. It is not in CI, because each start uses two of the day's five live runs and depends on a free model's limits.
